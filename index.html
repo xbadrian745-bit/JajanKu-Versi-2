@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff6ea">
+  <title>JajanKu</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c2410c'/%3E%3Cpath d='M6 16h20a10 10 0 0 1-20 0Z' fill='white'/%3E%3Cpath d='M12 6c-2 3 2 4 0 7M19 6c-2 3 2 4 0 7' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Plus Jakarta Sans"', 'sans-serif'] },
+            colors: {
+              canvas: '#fbf8f4',
+              accent: {
+                DEFAULT: 'rgb(var(--accent) / <alpha-value>)',
+                strong: 'rgb(var(--accent-strong) / <alpha-value>)',
+                soft: 'rgb(var(--accent-soft) / <alpha-value>)',
+              },
+            },
+          },
+        },
+      };
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer components {
+      .glass-surface, .glass-card, .glass-pill, .glass-modal {
+        background-color: rgb(255 255 255 / var(--glass, .55));
+        -webkit-backdrop-filter: blur(24px) saturate(185%) brightness(1.04);
+        backdrop-filter: blur(24px) saturate(185%) brightness(1.04);
+        border: 1px solid rgb(255 255 255 / .7);
+        box-shadow: inset 0 1px 1.5px rgb(255 255 255 / .92), inset 1px 0 0 rgb(255 255 255 / .45),
+                    inset 0 -1px 1px rgb(15 23 42 / .06), 0 12px 32px -12px rgb(15 23 42 / .14);
+      }
+      .glass-card { @apply relative isolate rounded-[26px]; --glass: .58; }
+      .glass-surface { @apply relative isolate rounded-[24px]; }
+      .glass-pill { @apply rounded-full; --glass: .65; }
+      .glass-modal { --glass: .65; }
+      .glass-card::before, .glass-surface::before, .glass-btn-primary::before {
+        content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+        background: linear-gradient(135deg, rgb(255 255 255 / .55), rgb(255 255 255 / 0) 42%);
+      }
+
+      .btn { @apply relative isolate inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition duration-200 active:scale-[0.96] hover:brightness-105 disabled:active:scale-100; }
+      .glass-btn-primary { @apply btn bg-accent text-white hover:bg-accent-strong;
+        box-shadow: inset 0 1px 1px rgb(255 255 255 / .45), inset 0 -2px 3px rgb(0 0 0 / .14), 0 8px 18px -10px rgb(var(--accent) / .7); }
+      .glass-btn-primary::before { background: linear-gradient(160deg, rgb(255 255 255 / .22), rgb(255 255 255 / 0) 45%); }
+      .btn-outline { @apply btn border border-white/70 bg-white/60 text-slate-800 hover:bg-white/80;
+        box-shadow: inset 0 1px 1.5px #fff, 0 4px 14px -8px rgb(15 23 42 / .25); }
+      .btn-danger { @apply btn border border-rose-300 bg-white/70 text-rose-800 hover:bg-rose-50; }
+      .btn-icon { @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-700 transition hover:bg-white/70 active:scale-[0.96]; }
+      .glass-input { @apply min-h-11 w-full rounded-2xl border border-white/80 px-4 text-base text-slate-900 placeholder:text-slate-600 sm:text-sm;
+        background-color: rgb(255 255 255 / .65); box-shadow: inset 0 1px 3px rgb(15 23 42 / .09), 0 0 0 1px rgb(15 23 42 / .08); }
+      .label { @apply mb-1.5 block text-xs font-bold text-slate-700; }
+      .chip { @apply inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition duration-200 active:scale-[0.96]; }
+      .chip-off { @apply chip glass-pill text-slate-700 hover:bg-white/80; }
+      .chip-on { @apply chip bg-accent text-white; box-shadow: inset 0 1px 1px rgb(255 255 255 / .4), 0 8px 16px -10px rgb(var(--accent) / .8); }
+      .count { @apply inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-900 px-1.5 text-[11px] font-bold text-white; }
+
+      /* Segmented control: the thumb slides to column --i of --n. */
+      .seg { @apply relative grid auto-cols-fr grid-flow-col rounded-full p-1; }
+      .seg-thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n, 2)); border-radius: 999px;
+        background: rgb(255 255 255 / .92); box-shadow: inset 0 1px 1px #fff, 0 4px 12px -4px rgb(15 23 42 / .25);
+        transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+      .seg-btn { @apply relative z-10 inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-bold text-slate-700 active:scale-[0.96]; }
+      .seg-btn[aria-current], .seg-btn[aria-pressed="true"] { @apply text-accent; }
+    }
+  </style>
+  <style>
+    :root { --accent: 194 65 12; --accent-strong: 154 52 18; --accent-soft: 255 237 213; }
+    body[data-mode="seller"] { --accent: 4 120 87; --accent-strong: 6 95 70; --accent-soft: 209 250 229; }
+    html { -webkit-text-size-adjust: 100%; }
+    html.scroll-locked { overflow: hidden; }
+    button, select, summary, label[for], input[type="file"] { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    :focus-visible { outline: 3px solid rgb(var(--accent)); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; }
+    .nums { font-variant-numeric: tabular-nums; }
+
+    /* Ambient backdrop: one layer per mode, cross-faded. */
+    #ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    #ambient > div { position: absolute; inset: 0; transition: opacity .9s ease; }
+    .amb-buyer { background: linear-gradient(160deg, #fff6ea, #fdeee4 55%, #f6f1fb); }
+    .amb-seller { background: linear-gradient(160deg, #eef6ef, #e2f2ea 55%, #edf7f3); opacity: 0; }
+    body[data-mode="seller"] .amb-buyer { opacity: 0; }
+    body[data-mode="seller"] .amb-seller { opacity: 1; }
+    .orb { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%;
+      background: radial-gradient(closest-side, var(--c), transparent); animation: drift 38s ease-in-out infinite alternate; }
+    .orb:nth-child(1) { top: -25vmax; left: -20vmax; }
+    .orb:nth-child(2) { top: 5vmax; right: -30vmax; animation-duration: 46s; animation-delay: -12s; }
+    .orb:nth-child(3) { bottom: -30vmax; left: 5vmax; animation-duration: 52s; animation-delay: -25s; }
+    .orb:nth-child(4) { top: 35vmax; left: -30vmax; width: 50vmax; height: 50vmax; animation-duration: 44s; }
+    @keyframes drift { to { transform: translate3d(6vmax, 4vmax, 0) scale(1.08); } }
+    body.ambient-still .orb { animation-play-state: paused; }
+
+    header .glass-surface { transition: background-color .25s ease; }
+    body.scrolled header .glass-surface { --glass: .82; -webkit-backdrop-filter: blur(32px) saturate(190%); backdrop-filter: blur(32px) saturate(190%); }
+
+    .ticket-cut { position: relative; border-top: 2px dashed rgb(15 23 42 / .2); }
+
+    .switch { position: relative; width: 51px; height: 31px; border-radius: 999px; background: #64748b; transition: background-color .25s; flex: none; }
+    .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 999px; background: #fff; box-shadow: 0 3px 8px rgb(0 0 0 / .2), 0 1px 1px rgb(0 0 0 / .15); transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+    [aria-checked="true"] > .switch { background: #047857; }
+    [aria-checked="true"] > .switch::after { transform: translateX(20px); }
+
+    dialog { padding: 0; color: #0f172a; }
+    dialog::backdrop { background: rgb(15 23 42 / .28); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+    dialog.sheet { width: 100%; max-width: 100%; max-height: 92dvh; margin: auto 0 0; border-radius: 28px 28px 0 0; overflow: hidden; }
+    dialog.sheet[open] { display: flex; flex-direction: column; animation: rise .35s cubic-bezier(.22, 1, .36, 1); }
+    .grabber { display: flex; justify-content: center; align-items: center; min-height: 28px; width: 100%; flex: none; touch-action: none; cursor: grab; }
+    .grabber::after { content: ''; width: 40px; height: 5px; border-radius: 999px; background: rgb(15 23 42 / .28); }
+    @media (min-width: 640px) {
+      .grabber { display: none; }
+      dialog.sheet { max-width: 28rem; margin: auto; border-radius: 28px; padding-top: 6px; }
+      dialog.sheet.drawer { height: calc(100dvh - 24px); max-height: calc(100dvh - 24px); margin: 12px 12px 12px auto; }
+    }
+
+    #toasts { position: fixed; inset: calc(10px + env(safe-area-inset-top)) 0 auto 0; margin: 0 auto; width: max-content; padding: 0; border: 0; background: transparent; overflow: visible; pointer-events: none; }
+    .island { margin: 0 auto 6px; width: max-content; max-width: calc(100vw - 24px); border-radius: 999px; padding: 12px 20px; font-size: 14px; font-weight: 600; color: #fff; text-align: center;
+      background: rgb(15 23 42 / .86); -webkit-backdrop-filter: blur(24px) saturate(185%); backdrop-filter: blur(24px) saturate(185%);
+      border: 1px solid rgb(255 255 255 / .18); box-shadow: 0 14px 30px -12px rgb(15 23 42 / .5); animation: island .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+    .island.error { background: rgb(159 18 57 / .92); }
+
+    .dd { position: relative; }
+    .dd-trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; font-weight: 600; cursor: pointer;
+      transition: box-shadow .2s, background-color .2s; }
+    .dd-trigger:hover { background-color: rgb(255 255 255 / .82); }
+    .dd-trigger[aria-expanded="true"] { background-color: rgb(255 255 255 / .9);
+      box-shadow: inset 0 1px 3px rgb(15 23 42 / .06), 0 0 0 2px rgb(var(--accent) / .55), 0 8px 20px -10px rgb(var(--accent) / .5); }
+    .dd-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dd-chevron { flex: none; color: rgb(var(--accent)); transition: transform .25s cubic-bezier(.22, 1, .36, 1); }
+    .dd-trigger[aria-expanded="true"] .dd-chevron { transform: rotate(180deg); }
+    .dd-list { position: fixed; inset: auto; margin: 0; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 6px; color: #0f172a;
+      border: 1px solid rgb(255 255 255 / .85); border-radius: 22px; background: rgb(255 255 255 / .8);
+      -webkit-backdrop-filter: blur(24px) saturate(185%) brightness(1.04); backdrop-filter: blur(24px) saturate(185%) brightness(1.04);
+      box-shadow: inset 0 1px 1.5px rgb(255 255 255 / .95), inset 0 -1px 1px rgb(15 23 42 / .05), 0 22px 44px -14px rgb(15 23 42 / .3), 0 0 0 1px rgb(15 23 42 / .06); }
+    .dd-list:popover-open { animation: dd-in .28s cubic-bezier(.34, 1.45, .64, 1); }
+    .dd-opt { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 10px; border-radius: 16px; padding: 0 14px;
+      font-size: 14px; font-weight: 600; color: #1e293b; cursor: pointer; }
+    .dd-opt[data-active] { background: rgb(15 23 42 / .06); }
+    .dd-opt[aria-selected="true"] { background: rgb(var(--accent-soft)); color: rgb(var(--accent-strong)); font-weight: 800; }
+    .dd-opt .dd-check { flex: none; visibility: hidden; }
+    .dd-opt[aria-selected="true"] .dd-check { visibility: visible; }
+    @keyframes dd-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+
+    /* Refined glass: wider diffusion, darker rim, pointer-lit specular. */
+    body .glass-surface, body .glass-card, body .glass-pill, body .glass-modal {
+      -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.05); backdrop-filter: blur(28px) saturate(190%) brightness(1.05);
+      box-shadow: inset 0 1.5px 1px rgb(255 255 255 / .95), inset 1px 0 0 rgb(255 255 255 / .5), inset -1px 0 0 rgb(255 255 255 / .18),
+                  inset 0 -2px 3px rgb(15 23 42 / .08), 0 16px 38px -16px rgb(15 23 42 / .2);
+    }
+    body .glass-card::before {
+      background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / calc(.6 * var(--sp, 0))), transparent 65%),
+                  linear-gradient(135deg, rgb(255 255 255 / .55), rgb(255 255 255 / 0) 42%);
+    }
+    body .glass-btn-primary::before {
+      background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / calc(.42 * var(--sp, 0))), transparent 70%),
+                  linear-gradient(160deg, rgb(255 255 255 / .22), rgb(255 255 255 / 0) 45%);
+    }
+    body .seg-thumb { transition: transform .6s cubic-bezier(.34, 1.45, .64, 1); }
+    .gsap-on dialog.sheet[open] { animation: none; }
+    .gsap-on :is(.btn, .chip, .btn-icon, .glass-btn-primary, .btn-outline, .btn-danger) { transition-property: color, background-color, border-color, box-shadow, filter, opacity; }
+    dialog[open]::backdrop { animation: backdrop-in .35s ease-out; }
+    @keyframes backdrop-in { from { opacity: 0; } }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+    @keyframes island { from { opacity: 0; transform: translateY(-14px) scale(.6); } to { opacity: 1; transform: none; } }
+    @keyframes stamp { from { opacity: 0; transform: scale(1.5) rotate(-5deg); } to { opacity: 1; transform: none; } }
+    .rise { animation: rise .24s ease-out; }
+    .stamp { animation: stamp .35s cubic-bezier(.2, .9, .3, 1.2) both; }
+
+    @supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+      .glass-surface, .glass-card, .glass-pill, .glass-modal { background-color: rgb(255 253 250 / .97) !important; }
+      .island { background: #0f172a; }
+      .dd-list { background: #fffdfa; }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .glass-surface, .glass-card, .glass-pill, .glass-modal { background-color: #fffdfa !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+      .island { background: #0f172a; -webkit-backdrop-filter: none; backdrop-filter: none; }
+      .orb { display: none; }
+      .dd-list { background: #fffdfa; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body data-mode="buyer" class="min-h-dvh font-sans text-slate-900 antialiased">
+  <div id="ambient" aria-hidden="true">
+    <div class="amb-buyer"><span class="orb" style="--c:rgb(253 186 140 / .75)"></span><span class="orb" style="--c:rgb(252 211 77 / .55)"></span><span class="orb" style="--c:rgb(186 230 253 / .65)"></span><span class="orb" style="--c:rgb(254 205 211 / .7)"></span></div>
+    <div class="amb-seller"><span class="orb" style="--c:rgb(167 197 160 / .75)"></span><span class="orb" style="--c:rgb(110 231 183 / .55)"></span><span class="orb" style="--c:rgb(167 243 208 / .7)"></span><span class="orb" style="--c:rgb(186 230 253 / .45)"></span></div>
+  </div>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-bold">Lompat ke konten</a>
+
+  <header class="sticky top-0 z-30 px-3 pt-[calc(8px+env(safe-area-inset-top))]">
+    <div class="glass-surface mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 p-2 max-[359px]:gap-x-2">
+      <button type="button" data-action="home" class="flex min-h-11 items-center gap-2.5 max-[359px]:gap-1.5" aria-label="JajanKu, buka katalog menu">
+        <span class="glass-btn-primary h-11 w-11 !rounded-[16px] !px-0">
+          <svg aria-hidden="true" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18a9 9 0 0 1-18 0Z"/><path d="M9 3c-1.5 2 1.5 3.5 0 5.5M15 3c-1.5 2 1.5 3.5 0 5.5"/></svg>
+        </span>
+        <span class="text-lg font-extrabold tracking-tight max-[359px]:sr-only">Jajan<span class="text-accent">Ku</span></span>
+      </button>
+
+      <div class="ml-auto flex items-center gap-2 md:order-3">
+        <div id="modeSeg" role="group" aria-label="Mode aplikasi" class="seg bg-slate-900/[.07]" style="--n:2">
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <button type="button" data-action="mode" data-value="buyer" class="seg-btn !text-xs">Pembeli</button>
+          <button type="button" data-action="mode" data-value="seller" class="seg-btn !text-xs">Penjual</button>
+        </div>
+        <button type="button" id="headerCart" data-action="open-cart" class="glass-btn-primary hidden md:inline-flex">
+          Keranjang <span data-badge="cart" class="count">0</span>
+        </button>
+      </div>
+
+      <div id="searchWrap" class="relative w-full md:order-2 md:ml-4 md:w-auto md:max-w-md md:flex-1">
+        <svg aria-hidden="true" class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path stroke-linecap="round" d="m20 20-4.5-4.5"/></svg>
+        <label for="search" class="sr-only">Cari</label>
+        <input id="search" type="search" autocomplete="off" class="glass-input !rounded-full !pl-11">
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="mx-auto max-w-7xl px-4 pb-32 pt-5 sm:px-6 md:pb-12">
+    <section id="buyer">
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Pesan dulu, ambil saat istirahat</h1>
+          <p class="mt-1 text-sm text-slate-600">Istirahat 1 pukul 09.30 · Istirahat 2 pukul 12.00</p>
+        </div>
+        <nav aria-label="Halaman pembeli" class="seg glass-pill hidden md:grid" style="--n:2"><span class="seg-thumb" aria-hidden="true"></span>
+          <button type="button" data-action="buyer-tab" data-value="catalog" class="seg-btn">Katalog Menu</button>
+          <button type="button" data-action="buyer-tab" data-value="orders" class="seg-btn">Pesanan Saya <span data-badge="active" class="count">0</span></button>
+        </nav>
+      </div>
+
+      <div id="catalogView" class="space-y-4">
+        <div class="space-y-4 xl:flex xl:items-end xl:justify-between xl:gap-4 xl:space-y-0">
+        <div id="categoryBar" class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0"></div>
+        <div class="sm:flex sm:justify-end">
+          <div class="w-full sm:w-52">
+            <label for="sort" class="label">Urutkan</label>
+            <select id="sort" class="glass-input">
+              <option value="default">Urutan menu</option>
+              <option value="cheap">Termurah</option>
+              <option value="expensive">Termahal</option>
+              <option value="rating">Rating tertinggi</option>
+            </select>
+          </div>
+        </div>
+        </div>
+        <div id="menuGrid" class="grid grid-cols-1 gap-4 min-[560px]:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4"></div>
+      </div>
+
+      <div id="ordersView" hidden>
+        <h2 class="mb-1 text-lg font-extrabold">Pesanan Saya</h2>
+        <p class="mb-4 text-sm text-slate-600">Berisi pesanan yang tersimpan di perangkat ini.</p>
+        <div id="buyerOrders" class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2"></div>
+      </div>
+    </section>
+
+    <section id="seller" hidden>
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Panel Penjual</h1>
+        <nav aria-label="Halaman penjual" class="seg glass-pill hidden md:grid" style="--n:4"><span class="seg-thumb" aria-hidden="true"></span>
+          <button type="button" data-action="seller-tab" data-value="orders" class="seg-btn">Antrean Pesanan <span data-badge="waiting" class="count">0</span></button>
+          <button type="button" data-action="seller-tab" data-value="menus" class="seg-btn">Menu &amp; Stok</button>
+          <button type="button" data-action="seller-tab" data-value="report" class="seg-btn">Laporan</button>
+          <button type="button" data-action="seller-tab" data-value="qris" class="seg-btn">QRIS</button>
+        </nav>
+      </div>
+
+      <div id="sellerOrdersView" class="space-y-4">
+        <h2 class="sr-only">Antrean pesanan</h2>
+        <div id="orderFilterBar" class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0"></div>
+        <div id="sellerOrders" class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2"></div>
+      </div>
+
+      <div id="sellerMenusView" class="grid items-start gap-6 lg:grid-cols-12" hidden>
+        <form id="menuForm" novalidate class="glass-card space-y-4 p-5 lg:col-span-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="menuFormTitle" class="text-base font-extrabold">Tambah Menu</h2>
+            <button type="button" id="cancelEdit" data-action="cancel-edit" class="min-h-11 text-sm font-bold text-slate-600 underline" hidden>Batal ubah</button>
+          </div>
+          <input type="hidden" name="id">
+          <div><label class="label" for="fName">Nama menu</label><input class="glass-input" id="fName" name="name" maxlength="60" required></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="label" for="fCategory">Kategori</label>
+              <select class="glass-input" id="fCategory" name="category"><option>Makanan Berat</option><option>Minuman</option><option>Cemilan</option></select>
+            </div>
+            <div><label class="label" for="fPrice">Harga (Rp)</label><input class="glass-input" id="fPrice" name="price" type="number" inputmode="numeric" min="500" step="500" required></div>
+          </div>
+          <div><label class="label" for="fImage">Alamat gambar (opsional)</label><input class="glass-input" id="fImage" name="image" inputmode="url" placeholder="https://"></div>
+          <div>
+            <label class="label" for="fStock">Stok</label>
+            <select class="glass-input" id="fStock" name="inStock"><option value="true">Tersedia</option><option value="false">Habis</option></select>
+          </div>
+          <p id="menuError" role="alert" class="text-sm font-semibold text-rose-700" hidden></p>
+          <button type="submit" id="menuSubmit" class="glass-btn-primary w-full">Simpan Menu</button>
+        </form>
+        <div class="glass-card p-4 sm:p-5 lg:col-span-8">
+          <h2 class="text-base font-extrabold">Daftar Menu (<span id="menuCount">0</span>)</h2>
+          <div id="sellerMenus" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+
+      <div id="sellerReportView" class="space-y-6" hidden>
+        <div id="stats" class="grid grid-cols-2 gap-3 lg:grid-cols-4"></div>
+      </div>
+
+      <div id="sellerQrisView" class="glass-card mx-auto max-w-2xl space-y-5 p-5 sm:p-6" hidden>
+        <div>
+          <h2 class="text-lg font-extrabold">QRIS Kantin</h2>
+          <p class="mt-1 text-sm text-slate-600">Gambar ini muncul saat pembeli memilih bayar dengan QRIS.</p>
+        </div>
+        <div class="grid items-center gap-6 sm:grid-cols-2">
+          <img id="qrisPreview" alt="QRIS kantin yang sedang dipakai" width="320" height="320" class="mx-auto aspect-square w-56 rounded-2xl border border-slate-200 bg-white object-contain p-2">
+          <div class="space-y-3">
+            <div>
+              <label class="label" for="qrisFile">Unggah gambar QRIS</label>
+              <input id="qrisFile" type="file" accept="image/png,image/jpeg,image/webp" class="block w-full text-sm text-slate-600 file:mr-3 file:min-h-11 file:rounded-2xl file:border-0 file:bg-accent-soft file:px-4 file:font-bold file:text-accent-strong">
+              <p id="qrisStatus" role="status" class="mt-1.5 text-xs text-slate-600">PNG, JPG, atau WEBP, maksimal 5 MB. Gambar diperkecil otomatis.</p>
+            </div>
+            <button type="button" data-action="qris-default" class="btn-outline w-full">Hapus QRIS</button>
+            <button type="button" data-action="reset-data" class="btn-danger w-full">Reset semua data demo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="mt-10 text-center">
+      <button type="button" id="motionToggle" data-action="motion" class="chip-off">Hentikan gerak latar</button>
+    </div>
+  </main>
+
+  <nav id="bottomNav" aria-label="Navigasi bawah" class="seg glass-surface !fixed inset-x-3 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30 !rounded-full md:!hidden"></nav>
+
+  <dialog id="cartDialog" class="sheet glass-modal drawer" aria-labelledby="cartTitle">
+    <button type="button" data-action="close" class="grabber" aria-label="Tutup, atau geser ke bawah"></button>
+    <div class="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-3">
+      <h2 id="cartTitle" class="text-lg font-extrabold">Keranjang</h2>
+      <button type="button" data-action="close" class="btn-icon" aria-label="Tutup keranjang" data-icon="close"></button>
+    </div>
+    <div id="cartBody" class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5"></div>
+    <div id="cartFooter" class="shrink-0 border-t border-slate-200 bg-white/50 p-4"></div>
+  </dialog>
+
+  <dialog id="qrisDialog" class="sheet glass-modal" aria-labelledby="qrisTitle">
+    <button type="button" data-action="close" class="grabber" aria-label="Tutup, atau geser ke bawah"></button>
+    <div class="flex shrink-0 items-center justify-between px-5 pt-3">
+      <h2 id="qrisTitle" class="text-lg font-extrabold">Bayar dengan QRIS</h2>
+      <button type="button" data-action="close" class="btn-icon" aria-label="Tutup pembayaran QRIS" data-icon="close"></button>
+    </div>
+    <div class="space-y-4 overflow-y-auto p-5">
+      <div class="rounded-2xl bg-slate-100 p-4 text-center">
+        <p class="text-sm text-slate-700">Pesanan dari <strong id="qrisBuyer"></strong></p>
+        <p id="qrisAmount" class="nums text-3xl font-extrabold"></p>
+        <img id="qrisImage" alt="Kode QRIS pembayaran" width="320" height="320" class="mx-auto mt-3 aspect-square w-48 rounded-2xl bg-white object-contain p-2">
+      </div>
+      <div>
+        <label class="label" for="proofFile">Bukti transfer (opsional)</label>
+        <input id="proofFile" type="file" accept="image/png,image/jpeg,image/webp" class="block w-full text-sm text-slate-600 file:mr-3 file:min-h-11 file:rounded-2xl file:border-0 file:bg-slate-200 file:px-4 file:font-bold file:text-slate-800">
+        <p id="proofStatus" role="status" class="mt-1.5 text-xs text-slate-600"></p>
+        <div id="proofPreview" class="mt-2 flex items-center gap-3 rounded-2xl border border-slate-200 p-2" hidden>
+          <img id="proofThumb" alt="Pratinjau bukti transfer" width="44" height="44" class="h-11 w-11 rounded-lg object-cover">
+          <span class="flex-1 text-sm font-semibold">Bukti siap dilampirkan</span>
+          <button type="button" data-action="clear-proof" class="min-h-11 px-2 text-sm font-bold text-rose-700">Hapus</button>
+        </div>
+      </div>
+      <button type="button" id="payButton" data-action="pay" class="glass-btn-primary w-full">Simulasikan Pembayaran Berhasil</button>
+      <p class="text-center text-xs text-slate-600">Ini simulasi. Tidak ada uang yang berpindah.</p>
+    </div>
+  </dialog>
+
+  <dialog id="receiptDialog" class="sheet glass-modal" aria-label="Struk digital">
+    <button type="button" data-action="close" class="grabber" aria-label="Tutup, atau geser ke bawah"></button>
+    <div id="receiptBody" class="overflow-y-auto p-5" ></div>
+    <div class="grid shrink-0 grid-cols-2 gap-2 border-t border-slate-200 p-4">
+      <button type="button" data-action="download" class="btn-outline col-span-2">Unduh Struk</button>
+      <button type="button" data-action="close" class="btn-outline">Tutup</button>
+      <button type="button" data-action="track" class="glass-btn-primary">Lacak Pesanan</button>
+    </div>
+  </dialog>
+
+  <dialog id="reviewsDialog" class="sheet glass-modal" aria-labelledby="reviewsTitle">
+    <button type="button" data-action="close" class="grabber" aria-label="Tutup, atau geser ke bawah"></button>
+    <div class="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 p-5">
+      <div><h2 id="reviewsTitle" class="text-lg font-extrabold"></h2><p id="reviewsMeta" class="text-sm text-slate-600"></p></div>
+      <button type="button" data-action="close" class="btn-icon" aria-label="Tutup ulasan" data-icon="close"></button>
+    </div>
+    <div id="reviewsBody" class="space-y-3 overflow-y-auto p-5"></div>
+  </dialog>
+
+  <dialog id="proofDialog" class="sheet glass-modal" aria-labelledby="proofTitle">
+    <button type="button" data-action="close" class="grabber" aria-label="Tutup, atau geser ke bawah"></button>
+    <div class="flex shrink-0 items-center justify-between px-5 py-3">
+      <h2 id="proofTitle" class="text-lg font-extrabold">Bukti Transfer</h2>
+      <button type="button" data-action="close" class="btn-icon" aria-label="Tutup bukti transfer" data-icon="close"></button>
+    </div>
+    <div class="overflow-auto bg-slate-100 p-3"><img id="proofFull" alt="Bukti transfer dari pembeli" class="mx-auto h-auto max-h-[70dvh] w-auto max-w-full" width="800" height="800"></div>
+  </dialog>
+
+  <dialog id="confirmDialog" class="sheet glass-modal" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <button type="button" data-action="close" class="grabber" aria-label="Tutup, atau geser ke bawah"></button>
+    <div class="space-y-2 p-5">
+      <h2 id="confirmTitle" class="text-lg font-extrabold"></h2>
+      <p id="confirmText" class="text-sm text-slate-600"></p>
+      <div class="grid grid-cols-2 gap-2 pt-3">
+        <button type="button" data-action="close" class="btn-outline" autofocus>Kembali</button>
+        <button type="button" id="confirmYes" data-action="confirm" class="btn bg-rose-700 text-white hover:bg-rose-800"></button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toasts" popover="manual" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script>
+  // Motion layer. Without GSAP or with reduced motion it stays inert and the CSS transitions still apply.
+  (() => {
+    const noop = () => {};
+    const motion = window.motion = { badge: noop, list: noop };
+    if (!window.gsap) return;
+    const PRESS = '.glass-btn-primary, .btn-outline, .btn-icon, .chip, .seg-btn, .dd-trigger';
+    const LIT = '.glass-card, .glass-btn-primary';
+    const VIEWS = ['catalogView', 'ordersView', 'sellerOrdersView', 'sellerMenusView', 'sellerReportView', 'sellerQrisView'];
+
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      const ac = new AbortController();
+      const on = { signal: ac.signal };
+      const observers = [];
+      document.documentElement.classList.add('gsap-on');
+
+      // Specular highlight follows the pointer (or the fingertip) across glass.
+      let lit = null, frame = 0, lastEvent = null;
+      const setLit = el => {
+        if (el === lit) return;
+        if (lit) gsap.to(lit, { '--sp': 0, duration: 0.5, overwrite: 'auto' });
+        lit = el;
+        if (!el) return;
+        if (!el.style.getPropertyValue('--sp')) el.style.setProperty('--sp', 0);
+        gsap.to(el, { '--sp': 1, duration: 0.35, overwrite: 'auto' });
+      };
+      const aim = (el, e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        el.style.setProperty('--my', `${e.clientY - r.top}px`);
+      };
+      document.addEventListener('pointermove', e => {
+        lastEvent = e;
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          const el = lastEvent.target.closest?.(LIT) || null;
+          setLit(el);
+          if (el) aim(el, lastEvent);
+        });
+      }, { passive: true, ...on });
+
+      // Controls squash on press and spring back.
+      let pressed = null;
+      document.addEventListener('pointerdown', e => {
+        const card = e.target.closest?.(LIT);
+        if (card) { setLit(card); aim(card, e); }
+        const el = e.target.closest?.(PRESS);
+        if (!el || el.disabled) return;
+        pressed = el;
+        gsap.to(el, { scale: 0.93, duration: 0.14, ease: 'power2.out', overwrite: 'auto' });
+      }, on);
+      const release = e => {
+        if (e.pointerType !== 'mouse') setLit(null);
+        if (!pressed) return;
+        gsap.to(pressed, { scale: 1, duration: 0.7, ease: 'elastic.out(1, 0.38)', overwrite: 'auto', clearProps: 'transform' });
+        pressed = null;
+      };
+      document.addEventListener('pointerup', release, on);
+      document.addEventListener('pointercancel', release, on);
+
+      // Menu cards pop in; only cards that were not on screen before.
+      const grid = document.getElementById('menuGrid');
+      let seen = new Set();
+      const cards = new MutationObserver(() => {
+        const next = new Set();
+        const fresh = [];
+        grid.querySelectorAll('article').forEach(card => {
+          const id = card.querySelector('[data-id]')?.dataset.id;
+          next.add(id);
+          if (!seen.has(id)) fresh.push(card);
+        });
+        seen = next;
+        if (!fresh.length) return;
+        gsap.fromTo(fresh, { autoAlpha: 0, y: 24, scale: 0.95 },
+          { autoAlpha: 1, y: 0, scale: 1, duration: 0.65, ease: 'back.out(1.5)', stagger: { amount: Math.min(0.5, fresh.length * 0.05) }, clearProps: 'transform,opacity,visibility' });
+      });
+      // A new category or sort order counts as a fresh page of cards.
+      const reset = e => { if (e.target.closest?.('#categoryBar button') || e.target.id === 'sort') seen = new Set(); };
+      document.addEventListener('click', reset, { capture: true, ...on });
+      document.addEventListener('change', reset, { capture: true, ...on });
+      cards.observe(grid, { childList: true });
+      observers.push(cards);
+
+      // A tab's content eases in when it is revealed.
+      const views = new MutationObserver(records => records.forEach(r => {
+        if (r.oldValue === null || r.target.hidden) return;
+        gsap.fromTo(r.target, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out', clearProps: 'transform,opacity,visibility' });
+      }));
+      VIEWS.forEach(id => views.observe(document.getElementById(id), { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true }));
+      observers.push(views);
+
+      // Dialogs spring in from the bottom on phones and scale up on wider screens.
+      const dialogs = new MutationObserver(records => records.forEach(r => {
+        const d = r.target;
+        if (r.oldValue !== null || !d.hasAttribute('open')) return;
+        const wide = matchMedia('(min-width: 640px)').matches;
+        gsap.fromTo(d, wide ? { autoAlpha: 0, y: 24, scale: 0.94 } : { autoAlpha: 0, yPercent: 12 },
+          { autoAlpha: 1, y: 0, yPercent: 0, scale: 1, duration: 0.55, ease: 'back.out(1.15)', clearProps: 'transform,opacity,visibility' });
+      }));
+      document.querySelectorAll('dialog').forEach(d => dialogs.observe(d, { attributes: true, attributeFilter: ['open'], attributeOldValue: true }));
+      observers.push(dialogs);
+
+      const last = {};
+      motion.badge = counts => Object.entries(counts).forEach(([name, value]) => {
+        const prev = last[name];
+        last[name] = value;
+        if (prev === undefined || prev === value) return;
+        gsap.fromTo(document.querySelectorAll(`[data-badge="${name}"]`), { scale: 1.7 },
+          { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' });
+      });
+      motion.list = list => {
+        if (list.children.length > 8) return;
+        gsap.from(list.children, { autoAlpha: 0, y: -8, duration: 0.35, stagger: 0.03, ease: 'power2.out', clearProps: 'transform,opacity,visibility' });
+      };
+
+      return () => {
+        ac.abort();
+        observers.forEach(o => o.disconnect());
+        document.documentElement.classList.remove('gsap-on');
+        motion.badge = noop;
+        motion.list = noop;
+      };
+    });
+  })();
+  </script>
+  <script>
+  (() => {
+    'use strict';
+
+    // ===== Constants =====
+    const KEYS = {
+      menus: 'canteengo_menus_v1',
+      orders: 'canteengo_orders_v1',
+      qris: 'canteengo_qris_v1',
+      seq: 'canteengo_order_seq_v1',
+      buyer: 'canteengo_buyer_info_v1',
+      cart: 'canteengo_cart_v1',
+    };
+    const MENU_RESTORE_KEY = 'canteengo_menu_restore_v1';
+    const CATEGORIES = ['Semua', 'Makanan Berat', 'Minuman', 'Cemilan'];
+    const STEPS = ['Menunggu Konfirmasi', 'Sedang Disiapkan', 'Siap Diambil', 'Selesai'];
+    const FILTERS = ['Semua', ...STEPS, 'Dibatalkan'];
+    const PICKUPS = ['Ambil Sekarang', 'Jam Istirahat 1 (09:30)', 'Jam Istirahat 2 (12:00)'];
+    const MAX_QTY = 20;
+    const MAX_UPLOAD = 5 * 1024 * 1024;
+
+    const STATUS_STYLE = {
+      'Menunggu Konfirmasi': 'bg-amber-100 text-amber-900',
+      'Sedang Disiapkan': 'bg-sky-100 text-sky-900',
+      'Siap Diambil': 'bg-orange-100 text-orange-900',
+      'Selesai': 'bg-emerald-100 text-emerald-900',
+      'Dibatalkan': 'bg-rose-100 text-rose-900',
+    };
+
+    const ICONS = {
+      close: '<path d="M6 6l12 12M18 6 6 18"/>',
+      menu: '<path d="M3 12h18a9 9 0 0 1-18 0Z"/><path d="M9 3c-1.5 2 1.5 3.5 0 5.5M15 3c-1.5 2 1.5 3.5 0 5.5"/>',
+      ticket: '<path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4Z"/><path d="M14 7v2m0 2v2m0 2v2"/>',
+      cart: '<path d="M5 8h14l-1.2 12H6.2ZM9 8V6a3 3 0 0 1 6 0v2"/>',
+      box: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+      chart: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
+      qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/>',
+      edit: '<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/>',
+      trash: '<path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13"/>',
+    };
+    const icon = (name, size = 'h-5 w-5') =>
+      `<svg aria-hidden="true" class="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+
+    const svgUrl = markup => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+    const FALLBACK_IMAGE = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="#ffedd5"/><path d="M180 200h240a120 100 0 0 1-240 0Z" fill="#c2410c"/><path d="M260 90c-30 35 30 55 0 90M340 90c-30 35 30 55 0 90" stroke="#c2410c" stroke-width="14" fill="none" stroke-linecap="round"/></svg>');
+
+    // No example payment code or menu data is included.
+    const EMPTY_QRIS = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320"><rect width="320" height="320" rx="20" fill="#f5f5f4"/><text x="160" y="160" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="18" fill="#57534e">QRIS belum tersedia</text></svg>');
+    // ===== Seed data =====
+    const photo = id => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=600&q=80`;
+    const seed = (n, name, category, price, img, inStock = true, reviews = []) =>
+      ({ id: `menu-${n}`, name, category, price, image: photo(img), inStock, reviews });
+
+    const seedMenus = () => [
+      seed(1, 'Nasi Goreng Spesial', 'Makanan Berat', 15000, 'photo-1603133872878-684f208fb84b'),
+      seed(2, 'Ayam Geprek Sambal Matah', 'Makanan Berat', 16000, 'photo-1626082927389-6cd097cdc6ec'),
+      seed(3, 'Mie Ayam Bakso', 'Makanan Berat', 14000, 'photo-1569718212165-3a8278d5f624'),
+      seed(4, 'Soto Ayam Lamongan', 'Makanan Berat', 13000, 'photo-1547592166-23ac45744acd'),
+      seed(5, 'Es Teh Manis', 'Minuman', 4000, 'photo-1556679343-c7306c1976bc'),
+      seed(6, 'Jus Alpukat Cokelat', 'Minuman', 10000, 'photo-1623065422902-30a2d299bbe4'),
+      seed(7, 'Risol Mayo', 'Cemilan', 3500, 'photo-1601050690597-df0568f70950'),
+      seed(8, 'Tahu Crispy Balado', 'Cemilan', 6000, 'photo-1546069901-ba9599a7e63c', false),
+    ];
+    const seedOrders = () => [];
+
+    // ===== Helpers =====
+    const $ = id => document.getElementById(id);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const rupiah = n => `Rp ${Number(n || 0).toLocaleString('id-ID')}`;
+    const sum = (list, fn) => list.reduce((total, item) => total + fn(item), 0);
+    const lineTotal = item => item.price * item.qty;
+    const uid = prefix => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    const dateLabel = key => key ? new Date(`${key}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Tanggal tidak tercatat';
+
+    function safeImageUrl(value) {
+      const url = String(value || '').trim();
+      return /^(https?:\/\/|data:image\/)/i.test(url) ? url : '';
+    }
+
+    function rating(menu) {
+      const count = menu.reviews.length;
+      return { count, avg: count ? sum(menu.reviews, r => Number(r.rating) || 0) / count : 0 };
+    }
+
+    // ===== Storage =====
+    const storage = {
+      get(key) {
+        try { return localStorage.getItem(key); } catch { return null; }
+      },
+      set(key, value) {
+        try { localStorage.setItem(key, value); return true; } catch { return false; }
+      },
+      remove(key) {
+        try { localStorage.removeItem(key); } catch { /* blocked storage has nothing to remove */ }
+      },
+      json(key) {
+        try { return JSON.parse(this.get(key)); } catch { return null; }
+      },
+    };
+
+    const STORAGE_WARNING = 'Penyimpanan browser penuh atau diblokir. Perubahan bisa hilang saat halaman dimuat ulang.';
+    function persist(key, value) {
+      const ok = storage.set(key, typeof value === 'string' ? value : JSON.stringify(value));
+      if (!ok) toast(STORAGE_WARNING, 'error');
+      return ok;
+    }
+    const saveMenus = () => persist(KEYS.menus, state.menus);
+    const saveCart = () => persist(KEYS.cart, state.cart);
+    const saveBuyer = () => persist(KEYS.buyer, state.buyer);
+    function saveOrders() {
+      let ok = storage.set(KEYS.orders, JSON.stringify(state.orders)) && storage.set(KEYS.seq, String(state.seq));
+      if (ok) return true;
+      // Proof images are the heaviest data, so drop the oldest ones first.
+      for (let i = state.orders.length - 1; i >= 0 && !ok; i--) {
+        if (!state.orders[i].paymentProof) continue;
+        state.orders[i].paymentProof = '';
+        ok = storage.set(KEYS.orders, JSON.stringify(state.orders)) && storage.set(KEYS.seq, String(state.seq));
+      }
+      toast(ok ? 'Penyimpanan hampir penuh. Bukti transfer lama dihapus.' : STORAGE_WARNING, 'error');
+      return ok;
+    }
+
+    // ===== State =====
+    const state = {
+      mode: 'buyer', buyerTab: 'catalog', sellerTab: 'orders',
+      query: '', category: 'Semua', sort: 'default', orderFilter: 'Semua',
+      menus: [], orders: [], cart: [], seq: 1, qris: EMPTY_QRIS,
+      buyer: { name: '', pickupTime: PICKUPS[1], paymentMethod: 'QRIS' },
+      issues: [], pending: null, proof: '', drafts: {}, receiptId: '', confirm: null,
+    };
+
+    const isRecord = v => v !== null && typeof v === 'object';
+    const validMenu = m => isRecord(m) && m.id && typeof m.name === 'string' && Number(m.price) > 0;
+    const validOrder = o => isRecord(o) && o.id && Array.isArray(o.items) && o.items.every(isRecord);
+    const validCartItem = c => isRecord(c) && c.menuId && Number(c.qty) > 0;
+
+    function load() {
+      const restoreMenus = storage.get(MENU_RESTORE_KEY) !== '1';
+      const menus = storage.json(KEYS.menus);
+      const orders = storage.json(KEYS.orders);
+      const cart = storage.json(KEYS.cart);
+      const buyer = storage.json(KEYS.buyer);
+      const savedMenus = Array.isArray(menus) ? menus.filter(validMenu) : null;
+      const useInitialMenus = !savedMenus || (restoreMenus && savedMenus.length === 0);
+      state.menus = (useInitialMenus ? seedMenus() : savedMenus)
+        .map(m => ({ ...m, price: Number(m.price), category: m.category || 'Cemilan', inStock: m.inStock !== false, reviews: Array.isArray(m.reviews) ? m.reviews.filter(isRecord) : [] }));
+      state.orders = Array.isArray(orders) ? orders.filter(validOrder) : seedOrders();
+      state.cart = Array.isArray(cart) ? cart.filter(validCartItem).map(c => ({ ...c, qty: Math.min(MAX_QTY, Math.floor(c.qty)) || 1, note: String(c.note || '') })) : [];
+      if (isRecord(buyer)) Object.assign(state.buyer, buyer);
+      state.orders.forEach(o => {
+        if (o.status === 'Dibatalkan' && o.paymentStatus === 'Lunas') o.paymentStatus = 'Menunggu Pengembalian Dana';
+      });
+      state.seq = Number(storage.get(KEYS.seq)) || 1;
+      state.qris = safeImageUrl(storage.get(KEYS.qris)) || EMPTY_QRIS;
+      if (useInitialMenus) saveMenus();
+      if (!orders) saveOrders();
+      if (restoreMenus) storage.set(MENU_RESTORE_KEY, '1');
+    }
+
+    // ===== Selectors =====
+    const findMenu = id => state.menus.find(m => m.id === id);
+    const findOrder = id => state.orders.find(o => o.id === id);
+    const cartQty = () => sum(state.cart, c => c.qty);
+    const activeOrders = () => state.orders.filter(o => STEPS.indexOf(o.status) > -1 && o.status !== 'Selesai');
+    const waitingCount = () => state.orders.filter(o => o.status === 'Menunggu Konfirmasi').length;
+    const matches = (...fields) => {
+      const q = state.query.trim().toLowerCase();
+      return !q || fields.some(f => String(f).toLowerCase().includes(q));
+    };
+    const orderMatches = o => matches(o.buyerName, ...o.items.map(i => i.name));
+
+    // ===== Shared view pieces =====
+    const emptyState = (title, text, button = '') => `
+      <div class="col-span-full rounded-2xl border border-dashed border-slate-300 px-6 py-10 text-center">
+        <p class="font-extrabold">${title}</p>
+        <p class="mx-auto mt-1 max-w-sm text-sm text-slate-600">${text}</p>
+        ${button ? `<div class="mt-4">${button}</div>` : ''}
+      </div>`;
+
+    const image = (src, alt, classes) =>
+      `<img src="${esc(safeImageUrl(src) || FALLBACK_IMAGE)}" alt="${esc(alt)}" width="600" height="400" loading="lazy" data-fallback class="${classes}">`;
+
+    const statusPill = status => `<span class="shrink-0 rounded-lg px-2.5 py-1 text-xs font-bold ${STATUS_STYLE[status] || 'bg-slate-200 text-slate-800'}">${esc(status)}</span>`;
+
+    const stepper = (menuId, qty, name) => `
+      <div class="flex items-center rounded-2xl border border-slate-300 bg-white">
+        <button type="button" data-action="qty" data-id="${esc(menuId)}" data-value="-1" data-fk="dec-${esc(menuId)}" class="h-11 w-11 text-lg font-bold" aria-label="Kurangi ${esc(name)}">&minus;</button>
+        <span class="nums w-7 text-center text-sm font-extrabold" aria-label="Jumlah ${qty}">${qty}</span>
+        <button type="button" data-action="qty" data-id="${esc(menuId)}" data-value="1" data-fk="inc-${esc(menuId)}" class="h-11 w-11 text-lg font-bold text-accent disabled:text-slate-400" aria-label="Tambah ${esc(name)}" ${qty >= MAX_QTY ? 'disabled' : ''}>+</button>
+      </div>`;
+
+    const groupedLines = items => `
+      <div>
+        <ul class="space-y-1.5">
+          ${items.map(item => `
+            <li class="flex justify-between gap-3 text-sm">
+              <span class="min-w-0 break-words"><strong>${Number(item.qty)}&times;</strong> ${esc(item.name)}
+                ${item.note ? `<span class="block text-xs font-semibold text-amber-800">Catatan: ${esc(item.note)}</span>` : ''}
+              </span>
+              <span class="nums shrink-0 font-bold">${rupiah(lineTotal(item))}</span>
+            </li>`).join('')}
+        </ul>
+      </div>`;
+
+    // Re-rendering replaces nodes, so keyboard focus is carried over by data-fk.
+    function paint(el, html) {
+      const key = el.contains(document.activeElement) ? document.activeElement.dataset.fk : null;
+      el.innerHTML = html;
+      if (key) el.querySelector(`[data-fk="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+    }
+
+    // ===== Renderers =====
+    function render() {
+      const buyer = state.mode === 'buyer';
+      document.body.dataset.mode = state.mode;
+      $('buyer').hidden = !buyer;
+      $('seller').hidden = buyer;
+      $('headerCart').classList.toggle('md:inline-flex', buyer);
+      document.querySelectorAll('[data-action="mode"]').forEach(b => {
+        const on = b.dataset.value === state.mode;
+        b.setAttribute('aria-pressed', on);
+      });
+
+      const searchable = buyer || state.sellerTab === 'orders' || state.sellerTab === 'menus';
+      $('searchWrap').hidden = !searchable;
+      $('search').placeholder = buyer
+        ? (state.buyerTab === 'catalog' ? 'Cari menu' : 'Cari nama pembeli atau menu pesanan')
+        : (state.sellerTab === 'menus' ? 'Cari menu' : 'Cari pemesan atau menu');
+
+      if (buyer) renderBuyer(); else renderSeller();
+      renderNav();
+      renderBadges();
+      if ($('cartDialog').open) renderCart();
+      syncSelects();
+    }
+
+    function renderNav() {
+      const buyer = state.mode === 'buyer';
+      const current = buyer ? state.buyerTab : state.sellerTab;
+      const action = buyer ? 'buyer-tab' : 'seller-tab';
+      const items = buyer
+        ? [['catalog', 'Menu', 'menu'], ['orders', 'Pesanan', 'ticket', 'active'], ['cart', 'Keranjang', 'cart', 'cart']]
+        : [['orders', 'Antrean', 'ticket', 'waiting'], ['menus', 'Menu', 'box'], ['report', 'Laporan', 'chart'], ['qris', 'QRIS', 'qr']];
+      const index = items.findIndex(([value]) => value === current);
+      const bar = $('bottomNav');
+      if (bar.dataset.mode !== state.mode) {
+        bar.dataset.mode = state.mode;
+        bar.style.setProperty('--n', items.length);
+        bar.innerHTML = '<span class="seg-thumb" aria-hidden="true"></span>' + items.map(([value, label, glyph, badge]) => {
+          const attrs = value === 'cart' ? 'data-action="open-cart"' : `data-action="${action}" data-value="${value}"`;
+          return `<button type="button" ${attrs} class="seg-btn !min-h-[52px] flex-col !gap-0 !px-1 !text-[11px]">
+            ${icon(glyph, 'h-5 w-5')}<span>${label}</span>
+            ${badge ? `<span data-badge="${badge}" class="count absolute left-1/2 top-0 ml-2">0</span>` : ''}
+          </button>`;
+        }).join('');
+      }
+      $('modeSeg').style.setProperty('--i', buyer ? 0 : 1);
+      document.querySelectorAll(`nav:has([data-action="${action}"])`).forEach(nav => {
+        nav.style.setProperty('--i', index);
+        nav.querySelectorAll('[data-value]').forEach(b => b.toggleAttribute('aria-current', b.dataset.value === current));
+      });
+    }
+
+    function renderBadges() {
+      const counts = { cart: cartQty(), active: activeOrders().length, waiting: waitingCount() };
+      window.motion.badge(counts);
+      document.querySelectorAll('[data-badge]').forEach(el => {
+        const value = counts[el.dataset.badge];
+        el.textContent = value;
+        el.hidden = value === 0 && !el.closest('#headerCart');
+      });
+    }
+
+    function renderBuyer() {
+      $('catalogView').hidden = state.buyerTab !== 'catalog';
+      $('ordersView').hidden = state.buyerTab !== 'orders';
+      if (state.buyerTab === 'catalog') renderCatalog(); else renderBuyerOrders();
+    }
+
+    function renderCatalog() {
+      paint($('categoryBar'), CATEGORIES.map(c =>
+        `<button type="button" data-action="category" data-value="${c}" data-fk="cat-${c}" aria-pressed="${state.category === c}" class="${state.category === c ? 'chip-on' : 'chip-off'}">${c}</button>`).join(''));
+
+      $('sort').value = state.sort;
+
+      const list = state.menus.filter(m =>
+        (state.category === 'Semua' || m.category === state.category) &&
+        matches(m.name, m.category));
+      const sorters = {
+        default: () => 0,
+        cheap: (a, b) => a.price - b.price,
+        expensive: (a, b) => b.price - a.price,
+        rating: (a, b) => rating(b).avg - rating(a).avg || rating(b).count - rating(a).count,
+      };
+      list.sort(sorters[state.sort]);
+
+      if (!list.length) {
+        paint($('menuGrid'), state.menus.length
+          ? emptyState('Menu tidak ditemukan', 'Tidak ada menu yang cocok dengan pencarian atau filter ini.', '<button type="button" data-action="reset-filters" class="glass-btn-primary">Reset filter</button>')
+          : emptyState('Belum ada menu', 'Penjual belum menambahkan menu. Cek lagi nanti.'));
+        return;
+      }
+
+      paint($('menuGrid'), list.map(m => {
+        const r = rating(m);
+        const inCart = state.cart.find(c => c.menuId === m.id);
+        const control = !m.inStock
+          ? '<button type="button" disabled class="btn bg-slate-200 text-slate-600">Habis</button>'
+          : inCart ? stepper(m.id, inCart.qty, m.name)
+          : `<button type="button" data-action="add" data-id="${esc(m.id)}" data-fk="inc-${esc(m.id)}" class="glass-btn-primary" aria-label="Tambah ${esc(m.name)} ke keranjang">Tambah</button>`;
+        return `
+          <article class="glass-card flex flex-col p-2.5">
+            <div class="relative aspect-[16/10] overflow-hidden rounded-[20px] bg-slate-100">
+              ${image(m.image, m.name, `h-full w-full object-cover ${m.inStock ? '' : 'grayscale'}`)}
+              <span class="glass-pill absolute left-2 top-2 px-2.5 py-1 text-xs font-bold ${m.inStock ? 'text-emerald-900' : 'text-rose-900'}">${m.inStock ? 'Tersedia' : 'Habis'}</span>
+              <button type="button" data-action="reviews" data-id="${esc(m.id)}" data-fk="rev-${esc(m.id)}" class="absolute right-0 top-0 flex min-h-11 min-w-11 items-start justify-end p-2" aria-label="Ulasan ${esc(m.name)}: ${r.count ? `${r.avg.toFixed(1)} dari ${r.count} ulasan` : 'belum ada'}">
+                <span class="glass-pill px-2.5 py-1 text-xs font-bold">${r.count ? `<span class="text-amber-700" aria-hidden="true">&#9733;</span> ${r.avg.toFixed(1)} (${r.count})` : 'Belum diulas'}</span>
+              </button>
+            </div>
+            <div class="flex flex-1 flex-col gap-2 px-2 pb-1 pt-3">
+              <h3 class="break-words text-base font-extrabold leading-snug">${esc(m.name)}</h3>
+              <div class="mt-auto flex flex-wrap items-center justify-between gap-2">
+                <span class="nums text-lg font-extrabold">${rupiah(m.price)}</span>
+                ${control}
+              </div>
+            </div>
+          </article>`;
+      }).join(''));
+    }
+
+    function renderBuyerOrders() {
+      const list = state.orders.filter(orderMatches);
+      if (!list.length) {
+        paint($('buyerOrders'), state.orders.length
+          ? emptyState('Pesanan tidak ditemukan', 'Coba nama pembeli atau nama menu yang lain.', '<button type="button" data-action="reset-filters" class="glass-btn-primary">Reset pencarian</button>')
+          : emptyState('Belum ada pesanan', 'Tiket antrean muncul di sini setelah kamu checkout.', '<button type="button" data-action="buyer-tab" data-value="catalog" class="glass-btn-primary">Lihat menu</button>'));
+        return;
+      }
+      paint($('buyerOrders'), list.map(order => {
+        const step = STEPS.indexOf(order.status);
+        const id = esc(order.id);
+        const progress = order.status === 'Dibatalkan'
+          ? '<p class="rounded-2xl bg-rose-50 p-3 text-sm font-semibold text-rose-800">Pesanan ini telah dibatalkan.</p>'
+          : `<ol class="grid grid-cols-4 gap-1.5" aria-label="Status pesanan: ${esc(order.status)}">
+              ${STEPS.map((label, i) => `<li ${i === step ? 'aria-current="step"' : ''}>
+                <div class="h-1.5 rounded-full ${i <= step ? 'bg-emerald-600' : 'bg-slate-200'}"></div>
+                <p class="mt-1.5 text-[11px] font-semibold leading-tight ${i <= step ? 'text-slate-900' : 'text-slate-600'}">${label}</p></li>`).join('')}
+            </ol>`;
+        const reviews = order.status !== 'Selesai' ? '' : `
+          <div class="space-y-3 border-t border-slate-200 pt-3">
+            <p class="text-sm font-extrabold">Beri ulasan</p>
+            ${order.items.map((item, index) => {
+              if (item.reviewed) return `<p class="text-sm text-emerald-800"><strong>${esc(item.name)}</strong>: ulasan terkirim</p>`;
+              const key = `${order.id}_${index}`;
+              const draft = state.drafts[key] || { rating: 5, comment: '' };
+              return `<fieldset class="space-y-2">
+                <legend class="text-sm font-semibold">${esc(item.name)}</legend>
+                <div class="flex">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-action="star" data-id="${esc(key)}" data-value="${n}" data-fk="star-${esc(key)}-${n}" aria-pressed="${draft.rating === n}" aria-label="${n} bintang untuk ${esc(item.name)}" class="h-11 w-11 text-2xl ${n <= draft.rating ? 'text-amber-700' : 'text-slate-600'}">${n <= draft.rating ? '&#9733;' : '&#9734;'}</button>`).join('')}</div>
+                <div class="flex gap-2">
+                  <label class="sr-only" for="c-${esc(key)}">Komentar untuk ${esc(item.name)}</label>
+                  <input id="c-${esc(key)}" data-input="comment" data-id="${esc(key)}" data-fk="c-${esc(key)}" value="${esc(draft.comment)}" maxlength="200" placeholder="Komentar (opsional)" class="glass-input min-w-0 flex-1">
+                  <button type="button" data-action="send-review" data-id="${id}" data-value="${index}" class="glass-btn-primary shrink-0">Kirim</button>
+                </div>
+              </fieldset>`;
+            }).join('')}
+          </div>`;
+        return `
+          <article class="glass-card space-y-3 p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 class="break-words text-2xl font-extrabold tracking-tight">Pesanan dari ${esc(order.buyerName || 'Pembeli tanpa nama')}</h3>
+                <p class="text-xs text-slate-600">${dateLabel(order.dateKey)}, ${esc(order.createdAt)}</p>
+                <p class="text-sm font-bold text-accent">${esc(order.pickupTime)}</p>
+              </div>
+              ${statusPill(order.status)}
+            </div>
+            <div class="ticket-cut"></div>
+            ${progress}
+            <div class="space-y-3 pt-1">${groupedLines(order.items)}</div>
+            <p class="flex justify-between border-t border-slate-200 pt-3 text-sm"><span>${esc(order.paymentMethod)} (${esc(order.paymentStatus)})</span><strong class="nums text-base">${rupiah(order.total)}</strong></p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-action="receipt" data-id="${id}" data-fk="rc-${id}" class="btn-outline">Struk Digital</button>
+              <button type="button" data-action="reorder" data-id="${id}" data-fk="ro-${id}" class="glass-btn-primary">Pesan Lagi</button>
+            </div>
+            ${['Menunggu Konfirmasi', 'Sedang Disiapkan'].includes(order.status) ? `<button type="button" data-action="buyer-cancel" data-id="${id}" class="btn-danger w-full">Batalkan Pembelian</button>` : ''}
+            ${reviews}
+          </article>`;
+      }).join(''));
+    }
+
+    function renderSeller() {
+      const views = { orders: 'sellerOrdersView', menus: 'sellerMenusView', report: 'sellerReportView', qris: 'sellerQrisView' };
+      Object.entries(views).forEach(([tab, id]) => { $(id).hidden = tab !== state.sellerTab; });
+      ({ orders: renderSellerOrders, menus: renderSellerMenus, report: renderReport, qris: () => { $('qrisPreview').src = state.qris; } })[state.sellerTab]();
+    }
+
+    function renderSellerOrders() {
+      paint($('orderFilterBar'), FILTERS.map(f => {
+        const n = f === 'Semua' ? state.orders.length : state.orders.filter(o => o.status === f).length;
+        return `<button type="button" data-action="order-filter" data-value="${f}" data-fk="of-${f}" aria-pressed="${state.orderFilter === f}" class="${state.orderFilter === f ? 'chip-on' : 'chip-off'}">${f} <span class="nums">(${n})</span></button>`;
+      }).join(''));
+
+      const list = state.orders.filter(o => (state.orderFilter === 'Semua' || o.status === state.orderFilter) && orderMatches(o));
+      if (!list.length) {
+        const filtered = state.query || state.orderFilter !== 'Semua';
+        paint($('sellerOrders'), filtered
+          ? emptyState('Tidak ada pesanan yang cocok', 'Ubah kata pencarian atau pilih status lain.', '<button type="button" data-action="reset-filters" class="glass-btn-primary">Reset filter</button>')
+          : emptyState('Belum ada pesanan', 'Pesanan dari mode Pembeli di perangkat ini muncul di sini.'));
+        return;
+      }
+
+      const next = {
+        'Menunggu Konfirmasi': ['Sedang Disiapkan', 'Terima & Masak'],
+        'Sedang Disiapkan': ['Siap Diambil', 'Tandai Siap Diambil'],
+        'Siap Diambil': ['Selesai', 'Selesaikan Pesanan'],
+      };
+      paint($('sellerOrders'), list.map(order => {
+        const id = esc(order.id);
+        const action = next[order.status];
+        return `
+          <article class="glass-card space-y-3 p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h3><span class="block text-xs font-semibold text-slate-600">Pesanan dari</span><span class="block break-words text-2xl font-extrabold">${esc(order.buyerName)}</span></h3>
+                <p class="text-sm font-semibold text-accent">Ambil: ${esc(order.pickupTime)}</p>
+                <p class="text-xs text-slate-600">${dateLabel(order.dateKey)}, ${esc(order.createdAt)}</p>
+              </div>
+              ${statusPill(order.status)}
+            </div>
+            <div class="space-y-3 rounded-2xl bg-slate-50 p-3">${groupedLines(order.items)}</div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span class="font-semibold">${esc(order.paymentMethod)} (${esc(order.paymentStatus)})</span>
+              <strong class="nums text-lg">${rupiah(order.total)}</strong>
+            </div>
+            ${safeImageUrl(order.paymentProof) ? `<button type="button" data-action="view-proof" data-id="${id}" data-fk="pf-${id}" class="btn-outline w-full">Lihat bukti transfer</button>` : ''}
+            ${order.status === 'Dibatalkan' && order.paymentStatus === 'Menunggu Pengembalian Dana' ? `<button type="button" data-action="refund-done" data-id="${id}" class="glass-btn-primary w-full">Tandai Dana Sudah Dikembalikan</button>` : ''}
+            ${action ? `<div class="flex gap-2">
+              <button type="button" data-action="status" data-id="${id}" data-value="${action[0]}" data-fk="st-${id}" class="glass-btn-primary flex-1">${action[1]}</button>
+              ${order.status === 'Menunggu Konfirmasi' || (order.status === 'Sedang Disiapkan' && order.paymentMethod === 'QRIS') ? `<button type="button" data-action="cancel-order" data-id="${id}" data-fk="cx-${id}" class="btn-danger">Batalkan</button>` : ''}
+            </div>` : ''}
+          </article>`;
+      }).join(''));
+    }
+
+    function renderSellerMenus() {
+      const list = state.menus.filter(m => matches(m.name, m.category));
+      $('menuCount').textContent = list.length;
+      if (!list.length) {
+        paint($('sellerMenus'), `<div class="pt-4">${state.menus.length
+          ? emptyState('Menu tidak ditemukan', 'Tidak ada menu yang cocok.', '<button type="button" data-action="reset-filters" class="glass-btn-primary">Reset pencarian</button>')
+          : emptyState('Belum ada menu', 'Isi formulir Tambah Menu untuk mulai berjualan.')}</div>`);
+        return;
+      }
+      paint($('sellerMenus'), list.map(m => {
+        const id = esc(m.id);
+        return `
+          <div class="flex flex-wrap items-center gap-3 py-3">
+            ${image(m.image, '', `h-14 w-14 shrink-0 rounded-2xl bg-slate-100 object-cover ${m.inStock ? '' : 'grayscale'}`)}
+            <div class="min-w-0 flex-1 basis-40">
+              <p class="break-words text-sm font-extrabold">${esc(m.name)}</p>
+              <p class="text-xs text-slate-600">${esc(m.category)}</p>
+              <p class="nums text-sm font-bold">${rupiah(m.price)}</p>
+            </div>
+            <div class="ml-auto flex items-center gap-1">
+              <button type="button" role="switch" aria-checked="${m.inStock}" aria-label="Stok ${esc(m.name)}" data-action="stock" data-id="${id}" data-fk="sw-${id}" class="flex min-h-11 items-center gap-2">
+                <span class="switch"></span><span class="w-16 text-left text-xs font-bold ${m.inStock ? 'text-emerald-800' : 'text-slate-600'}">${m.inStock ? 'Tersedia' : 'Habis'}</span>
+              </button>
+              <button type="button" data-action="edit" data-id="${id}" data-fk="ed-${id}" class="btn-icon" aria-label="Ubah ${esc(m.name)}">${icon('edit')}</button>
+              <button type="button" data-action="delete" data-id="${id}" data-fk="dl-${id}" class="btn-icon text-rose-700" aria-label="Hapus ${esc(m.name)}">${icon('trash')}</button>
+            </div>
+          </div>`;
+      }).join(''));
+    }
+
+    function renderReport() {
+      const today = state.orders.filter(o => o.dateKey === todayKey() && o.status !== 'Dibatalkan');
+      const paid = today.filter(o => o.paymentStatus === 'Lunas');
+      const unpaid = today.filter(o => o.paymentStatus !== 'Lunas');
+      const sold = {};
+      today.forEach(o => o.items.forEach(i => { sold[i.name] = (sold[i.name] || 0) + i.qty; }));
+      const best = Object.entries(sold).sort((a, b) => b[1] - a[1])[0];
+      const stat = (label, value, note) => `<div class="glass-card p-4"><p class="text-xs font-semibold text-slate-600">${label}</p><p class="nums mt-1 break-words text-lg font-extrabold sm:text-2xl">${value}</p><p class="mt-1 text-xs text-slate-600">${note}</p></div>`;
+      $('stats').innerHTML =
+        stat('Sudah dibayar hari ini', rupiah(sum(paid, o => o.total)), `${paid.length} pesanan`) +
+        stat('Belum dibayar', rupiah(sum(unpaid, o => o.total)), `${unpaid.length} pesanan tunai`) +
+        stat('Sedang diproses', `${activeOrders().length} pesanan`, `${waitingCount()} menunggu konfirmasi`) +
+        stat('Menu terlaris hari ini', best ? esc(best[0]) : 'Belum ada', best ? `${best[1]} porsi dipesan` : 'Menunggu pesanan');
+
+    }
+
+    function renderCart() {
+      const body = $('cartBody');
+      const footer = $('cartFooter');
+      if (!state.cart.length) {
+        state.issues = [];
+        paint(body, emptyState('Keranjang masih kosong', 'Pilih makanan atau minuman dari katalog.'));
+        paint(footer, '<button type="button" data-action="browse" class="glass-btn-primary w-full">Lihat menu</button>');
+        return;
+      }
+
+      const itemCard = item => {
+        const menu = findMenu(item.menuId);
+        const gone = !menu || !menu.inStock;
+        return `
+          <li class="space-y-2 rounded-2xl border p-3 ${gone ? 'border-rose-300 bg-rose-50' : 'border-slate-200'}">
+            <div class="flex items-start gap-3">
+              ${image(item.image, '', 'h-14 w-14 shrink-0 rounded-lg object-cover')}
+              <div class="min-w-0 flex-1">
+                <p class="break-words text-sm font-extrabold">${esc(item.name)}</p>
+                <p class="nums text-sm font-bold text-accent">${rupiah(lineTotal(item))}</p>
+                ${gone ? `<p class="text-xs font-bold text-rose-800">${menu ? 'Stok habis' : 'Sudah dihapus penjual'}</p>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" data-action="remove" data-id="${esc(item.menuId)}" data-fk="rm-${esc(item.menuId)}" class="min-h-11 text-sm font-bold text-rose-700">Hapus</button>
+              ${gone ? '' : stepper(item.menuId, item.qty, item.name)}
+            </div>
+            <label class="sr-only" for="n-${esc(item.menuId)}">Catatan untuk ${esc(item.name)}</label>
+            <input id="n-${esc(item.menuId)}" data-input="note" data-id="${esc(item.menuId)}" data-fk="n-${esc(item.menuId)}" value="${esc(item.note)}" maxlength="120" placeholder="Catatan, misalnya: tanpa es" class="glass-input">
+          </li>`;
+      };
+
+      paint(body, `
+        ${state.issues.length ? `<div role="alert" class="mb-4 rounded-2xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900">
+          <p class="font-extrabold">Keranjang perlu diperiksa</p>
+          <ul class="mt-1 list-disc pl-5">${state.issues.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+        </div>` : ''}
+        <div class="space-y-4">
+          <ul class="space-y-2">${state.cart.map(itemCard).join('')}</ul>
+        </div>
+        <div class="mt-5 space-y-4 border-t border-slate-200 pt-4">
+          <div>
+            <label class="label" for="buyerName">Nama dan kelas / jabatan</label>
+            <input id="buyerName" data-input="buyer-name" data-fk="buyer-name" value="${esc(state.buyer.name)}" maxlength="60" autocomplete="name" placeholder="Nama - Kelas" class="glass-input">
+          </div>
+          <div>
+            <label class="label" for="pickup">Waktu pengambilan</label>
+            <select id="pickup" data-change="pickup" data-fk="pickup" class="glass-input">
+              ${PICKUPS.map(p => `<option ${state.buyer.pickupTime === p ? 'selected' : ''}>${p}</option>`).join('')}
+            </select>
+          </div>
+          <fieldset>
+            <legend class="label">Metode pembayaran</legend>
+            <div class="grid grid-cols-2 gap-2">
+              ${[['QRIS', 'QRIS', 'Bayar sekarang'], ['Tunai', 'Tunai di stan', 'Bayar saat ambil']].map(([value, title, hint]) => `
+                <button type="button" data-action="payment" data-value="${value}" data-fk="pay-${value}" aria-pressed="${state.buyer.paymentMethod === value}" class="rounded-2xl border-2 p-3 text-left ${state.buyer.paymentMethod === value ? 'border-accent bg-accent-soft' : 'border-slate-200'}">
+                  <span class="block text-sm font-extrabold">${title}</span><span class="block text-xs text-slate-700">${hint}</span>
+                </button>`).join('')}
+            </div>
+          </fieldset>
+        </div>`);
+
+      paint(footer, `
+        <p class="mb-3 flex items-baseline justify-between"><span class="text-sm font-bold">Total (${cartQty()} item)</span><strong class="nums text-xl">${rupiah(sum(state.cart, lineTotal))}</strong></p>
+        <button type="button" data-action="checkout" data-fk="checkout" class="glass-btn-primary w-full">Checkout Pesanan</button>`);
+    }
+
+    function receiptHtml(order) {
+      return `
+        <div class="text-center">
+          <p class="text-sm font-bold text-slate-600">Struk JajanKu</p>
+          <p class="mt-2 text-sm text-slate-600">Pesanan dari</p>
+          <p class="stamp break-words text-3xl font-extrabold tracking-tight">${esc(order.buyerName)}</p>
+          <p class="mt-1 text-sm text-slate-600">Tunjukkan struk ini saat mengambil pesanan.</p>
+        </div>
+        <div class="ticket-cut my-4"></div>
+        <dl class="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5 text-sm">
+          <dt class="text-slate-600">Waktu ambil</dt><dd class="text-right font-bold">${esc(order.pickupTime)}</dd>
+          <dt class="text-slate-600">Pembayaran</dt><dd class="text-right font-bold">${esc(order.paymentMethod)} (${esc(order.paymentStatus)})</dd>
+          <dt class="text-slate-600">Dipesan</dt><dd class="text-right font-bold">${dateLabel(order.dateKey)}, ${esc(order.createdAt)}</dd>
+        </dl>
+        <div class="ticket-cut my-4"></div>
+        <div class="space-y-3">${groupedLines(order.items)}</div>
+        <p class="mt-4 flex justify-between border-t-2 border-slate-900 pt-3 font-extrabold"><span>Total</span><span class="nums text-xl">${rupiah(order.total)}</span></p>`;
+    }
+
+    // ===== Receipt download =====
+    async function downloadReceipt(orderId) {
+      const order = findOrder(orderId);
+      if (!order) return;
+      await document.fonts.ready;
+
+      const width = 380, pad = 24, inner = width - pad * 2, scale = 3;
+      const ctx = document.createElement('canvas').getContext('2d');
+      const ops = [];
+      let y = 28;
+      const font = (size, weight) => `${weight} ${size}px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif`;
+      const wrap = (text, max) => {
+        const lines = [''];
+        for (let word of String(text).split(/\s+/)) {
+          const joined = lines[lines.length - 1] ? `${lines[lines.length - 1]} ${word}` : word;
+          if (ctx.measureText(joined).width <= max) { lines[lines.length - 1] = joined; continue; }
+          if (lines[lines.length - 1]) lines.push('');
+          while (ctx.measureText(word).width > max) {
+            let n = word.length - 1;
+            while (n > 1 && ctx.measureText(word.slice(0, n)).width > max) n--;
+            lines[lines.length - 1] = word.slice(0, n);
+            lines.push('');
+            word = word.slice(n);
+          }
+          lines[lines.length - 1] = word;
+        }
+        return lines;
+      };
+      // Draws wrapped text on the left and an optional value on the right.
+      const row = (left, { right = '', size = 13, weight = 500, align = 'left', color = '#1c1917' } = {}) => {
+        ctx.font = font(size, 700);
+        const rightWidth = right ? ctx.measureText(right).width + 12 : 0;
+        ctx.font = font(size, weight);
+        wrap(left, inner - rightWidth).forEach((line, index) => {
+          y += size * 1.5;
+          ops.push({ text: line, x: align === 'center' ? width / 2 : pad, y, align, color, font: font(size, weight) });
+          if (right && index === 0) ops.push({ text: right, x: width - pad, y, align: 'right', color, font: font(size, 700) });
+        });
+      };
+      const rule = () => { y += 14; ops.push({ rule: y }); y += 4; };
+
+      row('Struk JajanKu', { align: 'center', weight: 700, color: '#57534e' });
+      y += 6;
+      row('Pesanan dari', { align: 'center', color: '#57534e' });
+      row(order.buyerName, { align: 'center', size: 24, weight: 800 });
+      rule();
+      row('Waktu ambil', { right: order.pickupTime });
+      row('Pembayaran', { right: `${order.paymentMethod} (${order.paymentStatus})` });
+      row('Dipesan', { right: `${dateLabel(order.dateKey)}, ${order.createdAt}` });
+      rule();
+      y += 6;
+      order.items.forEach(item => {
+        row(`${item.qty}× ${item.name}`, { right: rupiah(lineTotal(item)) });
+        if (item.note) row(`Catatan: ${item.note}`, { size: 12, color: '#92400e' });
+      });
+      rule();
+      row('Total', { right: rupiah(order.total), size: 18, weight: 800 });
+
+      const canvas = ctx.canvas;
+      canvas.width = width * scale;
+      canvas.height = (y + 32) * scale;
+      ctx.scale(scale, scale);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, width, y + 32);
+      ops.forEach(op => {
+        if (op.rule) {
+          ctx.strokeStyle = '#a8a29e';
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(pad, op.rule);
+          ctx.lineTo(width - pad, op.rule);
+          ctx.stroke();
+          return;
+        }
+        ctx.font = op.font;
+        ctx.fillStyle = op.color;
+        ctx.textAlign = op.align;
+        ctx.fillText(op.text, op.x, op.y);
+      });
+
+      canvas.toBlob(blob => {
+        if (!blob) return toast('Struk gagal dibuat. Coba lagi.', 'error');
+        const link = document.createElement('a');
+        const name = order.buyerName.replace(/[^\p{L}\p{N} _-]+/gu, ' ').replace(/\s+/g, ' ').trim();
+        link.href = URL.createObjectURL(blob);
+        link.download = `Struk JajanKu ${name}.png`;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+        toast('Struk diunduh.');
+      }, 'image/png');
+    }
+
+    // ===== Dialogs and toasts =====
+    function syncScrollLock() {
+      document.documentElement.classList.toggle('scroll-locked', Boolean(document.querySelector('dialog[open]')));
+    }
+    function openDialog(id) {
+      const dialog = $(id);
+      if (!dialog.open) dialog.showModal();
+      syncScrollLock();
+    }
+    const closeDialog = id => { if ($(id).open) $(id).close(); };
+
+    function askConfirm(title, text, yes, run) {
+      $('confirmTitle').textContent = title;
+      $('confirmText').textContent = text;
+      $('confirmYes').textContent = yes;
+      state.confirm = run;
+      openDialog('confirmDialog');
+    }
+
+    function toast(message, type = 'success') {
+      const host = $('toasts');
+      const el = document.createElement('p');
+      el.className = `island ${type === 'error' ? 'error' : ''}`;
+      el.textContent = message;
+      host.append(el);
+      // Re-opening the popover keeps it above any modal dialog.
+      if (host.showPopover) {
+        if (host.matches(':popover-open')) host.hidePopover();
+        host.showPopover();
+      }
+      while (host.children.length > 2) host.firstElementChild.remove();
+      setTimeout(() => {
+        el.remove();
+        if (!host.children.length && host.hidePopover && host.matches(':popover-open')) host.hidePopover();
+      }, type === 'error' ? 5000 : 2600);
+    }
+
+    // ===== Images =====
+    async function compressImage(file, maxSide, quality) {
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw new Error('Format harus PNG, JPG, atau WEBP.');
+      if (file.size > MAX_UPLOAD) throw new Error('Ukuran gambar melebihi 5 MB.');
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode().catch(() => { throw new Error('Gambar tidak bisa dibaca.'); });
+        const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', quality);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    // ===== Cart and checkout =====
+    function addToCart(menuId, qty = 1, note = '') {
+      const menu = findMenu(menuId);
+      if (!menu || !menu.inStock) return false;
+      const existing = state.cart.find(c => c.menuId === menuId);
+      if (existing) existing.qty = Math.min(MAX_QTY, existing.qty + qty);
+      else state.cart.push({ menuId, name: menu.name, price: menu.price, image: menu.image, qty: Math.min(MAX_QTY, qty), note });
+      return true;
+    }
+
+    function changeQty(menuId, delta) {
+      const item = state.cart.find(c => c.menuId === menuId);
+      if (!item) return;
+      if (delta > 0 && !findMenu(menuId)?.inStock) return toast(`${item.name} sedang habis.`, 'error');
+      item.qty = Math.min(MAX_QTY, item.qty + delta);
+      if (item.qty <= 0) state.cart = state.cart.filter(c => c !== item);
+      state.issues = [];
+      saveCart();
+      render();
+    }
+
+    // Compares the cart with the live menu; updates stale names and prices.
+    function checkCart() {
+      const issues = [];
+      state.cart.forEach(item => {
+        const menu = findMenu(item.menuId);
+        if (!menu) issues.push(`${item.name} sudah dihapus penjual. Hapus dari keranjang.`);
+        else if (!menu.inStock) issues.push(`${item.name} sudah habis. Hapus dari keranjang.`);
+        else {
+          if (menu.price !== item.price) issues.push(`Harga ${menu.name} berubah dari ${rupiah(item.price)} menjadi ${rupiah(menu.price)}.`);
+          Object.assign(item, { name: menu.name, price: menu.price, image: menu.image });
+        }
+      });
+      state.issues = issues;
+      saveCart();
+      return !issues.length;
+    }
+
+    function showCartProblems() {
+      closeDialog('qrisDialog');
+      openDialog('cartDialog');
+      render();
+      $('cartBody').scrollTop = 0;
+      toast('Periksa keranjang sebelum melanjutkan.', 'error');
+    }
+
+    function checkout() {
+      if (!state.cart.length) return;
+      if (!checkCart()) return showCartProblems();
+      const name = state.buyer.name.trim();
+      if (name.length < 2 || (name.match(/\p{L}/gu) || []).length < 2) {
+        toast('Masukkan nama pembeli yang jelas, minimal 2 huruf.', 'error');
+        return $('buyerName')?.focus();
+      }
+      if (state.buyer.paymentMethod === 'QRIS' && state.qris === EMPTY_QRIS) {
+        return toast('QRIS belum tersedia. Pilih tunai di stan atau minta penjual mengunggah QRIS.', 'error');
+      }
+      const order = {
+        id: '', buyerName: name, pickupTime: state.buyer.pickupTime, paymentMethod: state.buyer.paymentMethod,
+        paymentStatus: state.buyer.paymentMethod === 'QRIS' ? 'Lunas' : 'Bayar di Stan',
+        paymentProof: '', status: state.buyer.paymentMethod === 'QRIS' ? 'Sedang Disiapkan' : 'Menunggu Konfirmasi',
+        items: state.cart.map(c => ({ menuId: c.menuId, name: c.name, price: c.price, qty: c.qty, note: c.note.trim(), reviewed: false })),
+        total: sum(state.cart, lineTotal),
+      };
+      if (order.paymentMethod !== 'QRIS') return finalize(order);
+
+      state.pending = order;
+      state.proof = '';
+      $('proofFile').value = '';
+      $('proofPreview').hidden = true;
+      $('proofStatus').textContent = '';
+      $('qrisBuyer').textContent = name;
+      $('qrisAmount').textContent = rupiah(order.total);
+      $('qrisImage').src = state.qris;
+      closeDialog('cartDialog');
+      openDialog('qrisDialog');
+    }
+
+    function pay() {
+      if (!state.pending) return;
+      // The menu may have changed in another tab while this dialog was open.
+      if (!checkCart()) { state.pending = null; return showCartProblems(); }
+      const order = { ...state.pending, paymentProof: state.proof };
+      state.pending = null;
+      closeDialog('qrisDialog');
+      finalize(order);
+    }
+
+    function finalize(order) {
+      state.seq = Math.max(state.seq, Number(storage.get(KEYS.seq)) || 0);
+      order.id = `CGO-${state.seq}`;
+      order.createdAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      order.dateKey = todayKey();
+      state.seq += 1;
+      state.orders.unshift(order);
+      saveOrders();
+      state.cart = [];
+      state.proof = '';
+      saveCart();
+      closeDialog('cartDialog');
+      $('toasts').replaceChildren();
+      render();
+      showReceipt(order.id);
+      toast(order.paymentMethod === 'QRIS' ? 'Pembayaran diterima. Pesanan langsung disiapkan.' : 'Pesanan dibuat. Menunggu konfirmasi penjual.');
+    }
+
+    function showReceipt(orderId) {
+      const order = findOrder(orderId);
+      if (!order) return;
+      state.receiptId = orderId;
+      $('receiptBody').innerHTML = receiptHtml(order);
+      openDialog('receiptDialog');
+    }
+
+    function reorder(orderId) {
+      const order = findOrder(orderId);
+      if (!order) return;
+      const skipped = order.items.filter(i => !addToCart(i.menuId, i.qty, i.note)).map(i => i.name);
+      state.issues = skipped.length ? [`Tidak ditambahkan karena habis atau sudah dihapus: ${skipped.join(', ')}.`] : [];
+      saveCart();
+      render();
+      openDialog('cartDialog');
+      renderCart();
+      toast(skipped.length ? 'Sebagian menu tidak tersedia.' : 'Menu disalin ke keranjang.', skipped.length ? 'error' : 'success');
+    }
+
+    // ===== Seller actions =====
+    function setStatus(orderId, status) {
+      const order = findOrder(orderId);
+      if (!order) return;
+      order.status = status;
+      if (status === 'Dibatalkan') {
+        order.cancelledBy = 'Penjual';
+        if (order.paymentStatus === 'Lunas') order.paymentStatus = 'Menunggu Pengembalian Dana';
+      }
+      if (status === 'Selesai' && order.paymentMethod === 'Tunai') order.paymentStatus = 'Lunas';
+      saveOrders();
+      render();
+      toast(`Pesanan ${order.buyerName}: ${status}.`);
+    }
+
+    function resetMenuForm() {
+      $('menuForm').reset();
+      $('menuForm').elements.id.value = '';
+      $('menuFormTitle').textContent = 'Tambah Menu';
+      $('menuSubmit').textContent = 'Simpan Menu';
+      $('cancelEdit').hidden = true;
+      $('menuError').hidden = true;
+      syncSelects();
+    }
+
+    function editMenu(menuId) {
+      const menu = findMenu(menuId);
+      if (!menu) return;
+      resetMenuForm();
+      const f = $('menuForm').elements;
+      f.id.value = menu.id;
+      f.name.value = menu.name;
+      f.category.value = menu.category;
+      f.price.value = menu.price;
+      f.image.value = menu.image === FALLBACK_IMAGE ? '' : menu.image;
+      f.inStock.value = String(menu.inStock);
+      syncSelects();
+      $('menuFormTitle').textContent = 'Ubah Menu';
+      $('menuSubmit').textContent = 'Perbarui Menu';
+      $('cancelEdit').hidden = false;
+      if (matchMedia('(max-width: 1023px)').matches) {
+        const top = $('menuForm').getBoundingClientRect().top + scrollY - document.querySelector('header').offsetHeight - 12;
+        scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+      f.name.focus({ preventScroll: true });
+    }
+
+    function saveMenuForm(event) {
+      event.preventDefault();
+      const f = $('menuForm').elements;
+      const data = {
+        name: f.name.value.trim(), category: f.category.value,
+        price: Number(f.price.value), inStock: f.inStock.value === 'true',
+      };
+      const rawImage = f.image.value.trim();
+      const fail = (message, field) => {
+        $('menuError').textContent = message;
+        $('menuError').hidden = false;
+        field.focus();
+      };
+      if (!data.name) return fail('Nama menu wajib diisi.', f.name);
+      if (!Number.isInteger(data.price) || data.price < 500) return fail('Harga minimal Rp 500, tanpa desimal.', f.price);
+      if (rawImage && !safeImageUrl(rawImage)) return fail('Alamat gambar harus diawali http://, https://, atau data:image/.', f.image);
+      data.image = rawImage || FALLBACK_IMAGE;
+
+      const existing = findMenu(f.id.value);
+      if (existing) Object.assign(existing, data);
+      else state.menus.unshift({ id: uid('menu'), reviews: [], ...data });
+      saveMenus();
+      resetMenuForm();
+      render();
+      toast(existing ? `${data.name} diperbarui.` : `${data.name} ditambahkan.`);
+    }
+
+    function deleteMenu(menuId) {
+      const menu = findMenu(menuId);
+      if (!menu) return;
+      askConfirm('Hapus menu?', `${menu.name} dan ulasannya akan dihapus permanen.`, 'Hapus', () => {
+        state.menus = state.menus.filter(m => m.id !== menuId);
+        saveMenus();
+        if ($('menuForm').elements.id.value === menuId) resetMenuForm();
+        render();
+        toast(`${menu.name} dihapus.`);
+      });
+    }
+
+    function cancelOrder(orderId) {
+      const order = findOrder(orderId);
+      if (!order) return;
+      const refund = order.paymentStatus === 'Lunas' ? ` Kembalikan pembayaran ${rupiah(order.total)} kepada pembeli.` : '';
+      askConfirm(`Batalkan pesanan ${order.buyerName}?`, `Pesanan ini tidak bisa diaktifkan lagi.${refund}`, 'Batalkan pesanan', () => setStatus(orderId, 'Dibatalkan'));
+    }
+
+    function buyerCancelOrder(orderId) {
+      const eligible = order => order && ['Menunggu Konfirmasi', 'Sedang Disiapkan'].includes(order.status);
+      const order = findOrder(orderId);
+      if (!eligible(order)) return toast('Pesanan ini sudah tidak dapat dibatalkan.', 'error');
+      const refund = order.paymentStatus === 'Lunas' ? ' Pembayaran perlu dikembalikan oleh penjual.' : '';
+      askConfirm('Batalkan pembelian?', 'Pesanan yang dibatalkan tidak dapat diaktifkan kembali.' + refund, 'Ya, batalkan', () => {
+        const current = findOrder(orderId);
+        if (!eligible(current)) return toast('Status pesanan sudah berubah.', 'error');
+        current.status = 'Dibatalkan';
+        current.cancelledBy = 'Pembeli';
+        if (current.paymentStatus === 'Lunas') current.paymentStatus = 'Menunggu Pengembalian Dana';
+        saveOrders();
+        render();
+        toast('Pembelian berhasil dibatalkan.');
+      });
+    }
+
+    function confirmRefund(orderId) {
+      const order = findOrder(orderId);
+      if (!order || order.status !== 'Dibatalkan' || order.paymentStatus !== 'Menunggu Pengembalian Dana') return;
+      askConfirm('Dana sudah dikembalikan?', `Pastikan ${rupiah(order.total)} sudah dikembalikan kepada pembeli.`, 'Ya, sudah', () => {
+        const current = findOrder(orderId);
+        if (!current || current.status !== 'Dibatalkan' || current.paymentStatus !== 'Menunggu Pengembalian Dana') return;
+        current.paymentStatus = 'Dana Dikembalikan';
+        saveOrders();
+        render();
+        toast('Pengembalian dana dicatat.');
+      });
+    }
+
+    function resetData() {
+      askConfirm('Reset semua data?', 'Menu kembali ke daftar awal. Pesanan, ulasan, keranjang, dan QRIS akan dikosongkan.', 'Reset data', () => {
+        Object.values(KEYS).forEach(k => storage.remove(k));
+        state.buyer = { name: '', pickupTime: PICKUPS[1], paymentMethod: 'QRIS' };
+        state.drafts = {};
+        state.issues = [];
+        resetFilters();
+        resetMenuForm();
+        load();
+        render();
+        toast('Data direset dan menu awal dikembalikan.');
+      });
+    }
+
+    function submitReview(orderId, index) {
+      const order = findOrder(orderId);
+      const item = order?.items[index];
+      if (!item || item.reviewed) return;
+      const key = `${orderId}_${index}`;
+      const draft = state.drafts[key] || { rating: 5, comment: '' };
+      const menu = findMenu(item.menuId);
+      if (!menu) return toast('Menu ini sudah dihapus, ulasan tidak bisa dikirim.', 'error');
+      menu.reviews.unshift({ id: uid('rev'), author: order.buyerName, rating: draft.rating, comment: draft.comment.trim(), date: dateLabel(todayKey()) });
+      item.reviewed = true;
+      delete state.drafts[key];
+      saveMenus();
+      saveOrders();
+      render();
+      toast(`Ulasan untuk ${item.name} tersimpan.`);
+    }
+
+    function showReviews(menuId) {
+      const menu = findMenu(menuId);
+      if (!menu) return;
+      const r = rating(menu);
+      $('reviewsTitle').textContent = menu.name;
+      $('reviewsMeta').textContent = r.count ? `${menu.category} · ${r.avg.toFixed(1)} dari 5 (${r.count} ulasan)` : menu.category;
+      $('reviewsBody').innerHTML = menu.reviews.length
+        ? menu.reviews.map(v => `
+          <article class="rounded-2xl bg-slate-100 p-3">
+            <p class="flex justify-between gap-3 text-xs"><strong>${esc(v.author)}</strong><span class="text-slate-600">${esc(v.date)}</span></p>
+            <p class="text-amber-600" aria-label="${Number(v.rating)} dari 5 bintang">${'&#9733;'.repeat(Math.max(0, Math.min(5, Number(v.rating) || 0)))}</p>
+            ${v.comment ? `<p class="break-words text-sm">${esc(v.comment)}</p>` : ''}
+          </article>`).join('')
+        : emptyState('Belum ada ulasan', 'Ulasan bisa dikirim setelah pesanan berstatus Selesai.');
+      openDialog('reviewsDialog');
+    }
+
+    function resetFilters() {
+      Object.assign(state, { query: '', category: 'Semua', sort: 'default', orderFilter: 'Semua' });
+      $('search').value = '';
+    }
+
+    function go(mode, tab) {
+      const changed = state.mode !== mode || (mode === 'buyer' ? state.buyerTab : state.sellerTab) !== tab;
+      state.mode = mode;
+      if (mode === 'buyer') state.buyerTab = tab; else state.sellerTab = tab;
+      if (changed) { state.query = ''; $('search').value = ''; scrollTo(0, 0); }
+      render();
+    }
+
+    // ===== Ambient motion =====
+    function setStill(still) {
+      document.body.classList.toggle('ambient-still', still);
+      $('motionToggle').textContent = still ? 'Gerakkan latar' : 'Hentikan gerak latar';
+      storage.set('canteengo_ambient_still_v1', still ? '1' : '');
+    }
+
+    // ===== Events =====
+    const actions = {
+      home: () => go('buyer', 'catalog'),
+      mode: ({ value }) => go(value, value === 'buyer' ? state.buyerTab : state.sellerTab),
+      'buyer-tab': ({ value }) => go('buyer', value),
+      'seller-tab': ({ value }) => go('seller', value),
+      category: ({ value }) => { state.category = value; render(); },
+      'order-filter': ({ value }) => { state.orderFilter = value; render(); },
+      'reset-filters': () => { resetFilters(); render(); },
+      add: ({ id }) => {
+        if (!addToCart(id)) return toast('Menu ini tidak tersedia.', 'error');
+        saveCart();
+        render();
+        toast(`${findMenu(id).name} masuk keranjang.`);
+      },
+      qty: ({ id, value }) => changeQty(id, Number(value)),
+      remove: ({ id }) => { state.cart = state.cart.filter(c => c.menuId !== id); state.issues = []; saveCart(); render(); },
+      'open-cart': () => { openDialog('cartDialog'); renderCart(); },
+      browse: () => { closeDialog('cartDialog'); go('buyer', 'catalog'); },
+      payment: ({ value }) => { state.buyer.paymentMethod = value; saveBuyer(); renderCart(); },
+      checkout,
+      pay,
+      'clear-proof': () => { state.proof = ''; $('proofFile').value = ''; $('proofPreview').hidden = true; },
+      close: (_, el) => el.closest('dialog').close(),
+      motion: () => { setStill(!document.body.classList.contains('ambient-still')); },
+      confirm: () => { const run = state.confirm; closeDialog('confirmDialog'); run?.(); },
+      receipt: ({ id }) => showReceipt(id),
+      track: () => { closeDialog('receiptDialog'); go('buyer', 'orders'); },
+      download: () => downloadReceipt(state.receiptId),
+      reorder: ({ id }) => reorder(id),
+      reviews: ({ id }) => showReviews(id),
+      star: ({ id, value }) => { state.drafts[id] = { comment: '', ...state.drafts[id], rating: Number(value) }; render(); },
+      'send-review': ({ id, value }) => submitReview(id, Number(value)),
+      status: ({ id, value }) => setStatus(id, value),
+      'cancel-order': ({ id }) => cancelOrder(id),
+      'buyer-cancel': ({ id }) => buyerCancelOrder(id),
+      'refund-done': ({ id }) => confirmRefund(id),
+      'view-proof': ({ id }) => {
+        const src = safeImageUrl(findOrder(id)?.paymentProof);
+        if (!src) return toast('Bukti transfer tidak tersedia.', 'error');
+        $('proofFull').src = src;
+        openDialog('proofDialog');
+      },
+      stock: ({ id }) => {
+        const menu = findMenu(id);
+        if (!menu) return;
+        menu.inStock = !menu.inStock;
+        saveMenus();
+        render();
+        toast(`${menu.name}: ${menu.inStock ? 'tersedia' : 'habis'}.`);
+      },
+      edit: ({ id }) => editMenu(id),
+      delete: ({ id }) => deleteMenu(id),
+      'cancel-edit': resetMenuForm,
+      'qris-default': () => {
+        state.qris = EMPTY_QRIS;
+        storage.remove(KEYS.qris);
+        $('qrisFile').value = '';
+        $('qrisPreview').src = state.qris;
+        toast('QRIS telah dihapus.');
+      },
+      'reset-data': resetData,
+    };
+
+    document.addEventListener('click', event => {
+      if (event.target.matches('dialog')) {
+        const box = event.target.getBoundingClientRect();
+        const outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+        if (outside) event.target.close();
+        return;
+      }
+      const el = event.target.closest('[data-action]');
+      if (el && !el.disabled) actions[el.dataset.action]?.(el.dataset, el);
+    });
+
+    document.addEventListener('input', event => {
+      const el = event.target;
+      if (el.id === 'search') { state.query = el.value; return render(); }
+      if (el.dataset.input === 'note') {
+        const item = state.cart.find(c => c.menuId === el.dataset.id);
+        if (item) { item.note = el.value; saveCart(); }
+      }
+      if (el.dataset.input === 'buyer-name') { state.buyer.name = el.value; saveBuyer(); }
+      if (el.dataset.input === 'comment') state.drafts[el.dataset.id] = { rating: 5, ...state.drafts[el.dataset.id], comment: el.value };
+    });
+
+    document.addEventListener('change', async event => {
+      const el = event.target;
+      if (el.id === 'sort') { state.sort = el.value; render(); }
+      if (el.dataset.change === 'pickup') { state.buyer.pickupTime = el.value; saveBuyer(); }
+
+      const file = el.type === 'file' ? el.files?.[0] : null;
+      if (!file) return;
+      if (el.id === 'qrisFile') {
+        $('qrisStatus').textContent = 'Memproses gambar...';
+        try {
+          const data = await compressImage(file, 1000, 0.92);
+          if (!persist(KEYS.qris, data)) throw new Error('Gambar tidak tersimpan. Coba gambar yang lebih kecil.');
+          state.qris = data;
+          $('qrisPreview').src = data;
+          $('qrisStatus').textContent = 'QRIS baru tersimpan.';
+        } catch (error) {
+          $('qrisStatus').textContent = error.message;
+          el.value = '';
+        }
+      }
+      if (el.id === 'proofFile') {
+        $('proofStatus').textContent = 'Memproses gambar...';
+        $('payButton').disabled = true;
+        try {
+          state.proof = await compressImage(file, 1100, 0.72);
+          $('proofThumb').src = state.proof;
+          $('proofPreview').hidden = false;
+          $('proofStatus').textContent = '';
+        } catch (error) {
+          state.proof = '';
+          $('proofPreview').hidden = true;
+          $('proofStatus').textContent = error.message;
+          el.value = '';
+        }
+        $('payButton').disabled = false;
+      }
+    });
+
+    // Image errors do not bubble, so listen in the capture phase.
+    document.addEventListener('error', event => {
+      const el = event.target;
+      if (el.matches?.('img[data-fallback]') && el.src !== FALLBACK_IMAGE) el.src = FALLBACK_IMAGE;
+    }, true);
+
+    document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close', () => {
+      // A close event can arrive after the same dialog was reopened.
+      if (dialog.id === 'qrisDialog' && !dialog.open) state.pending = null;
+      if (dialog.id === 'cartDialog' && !dialog.open) state.issues = [];
+      syncScrollLock();
+    }));
+
+    $('menuForm').addEventListener('submit', saveMenuForm);
+    window.addEventListener('afterprint', () => document.body.classList.remove('printing'));
+
+    // Keeps a buyer tab and a seller tab in the same browser in step.
+    window.addEventListener('storage', event => {
+      if (event.key && !Object.values(KEYS).includes(event.key)) return;
+      load();
+      render();
+    });
+
+    // Swipe the grabber down to dismiss a bottom sheet.
+    let drag = null;
+    document.addEventListener('pointerdown', event => {
+      const handle = event.target.closest('.grabber');
+      if (!handle) return;
+      drag = { dialog: handle.closest('dialog'), y: event.clientY, dy: 0 };
+      handle.setPointerCapture(event.pointerId);
+    });
+    document.addEventListener('pointermove', event => {
+      if (!drag) return;
+      drag.dy = Math.max(0, event.clientY - drag.y);
+      drag.dialog.style.transform = `translateY(${drag.dy}px)`;
+    });
+    const endDrag = () => {
+      if (!drag) return;
+      drag.dialog.style.transform = '';
+      if (drag.dy > 80) drag.dialog.close();
+      drag = null;
+    };
+    document.addEventListener('pointerup', endDrag);
+    document.addEventListener('pointercancel', endDrag);
+
+    const onScroll = () => document.body.classList.toggle('scrolled', scrollY > 8);
+    addEventListener('scroll', onScroll, { passive: true });
+
+    // ===== Glass dropdown =====
+    // The native <select> stays in the DOM as the source of truth; the list is a top-layer popover
+    // so it escapes the backdrop-filter containing block of glass dialogs.
+    const DD_CHEVRON = '<svg class="dd-chevron" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>';
+    const DD_CHECK = '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg>';
+    let ddOpen = null;
+
+    function enhanceSelects() {
+      if (ddOpen && !ddOpen.isConnected) ddOpen = null;
+      document.querySelectorAll('select.glass-input:not([data-dd])').forEach(sel => {
+        const dd = document.createElement('div');
+        dd.className = 'dd';
+        sel.before(dd);
+        dd.append(sel);
+        sel.dataset.dd = '1';
+        sel.className = 'sr-only';
+        sel.tabIndex = -1;
+        sel.setAttribute('aria-hidden', 'true');
+        const hadFocus = document.activeElement === sel;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `${sel.id}-btn`;
+        btn.className = 'glass-input dd-trigger';
+        btn.setAttribute('aria-haspopup', 'listbox');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-controls', `${sel.id}-list`);
+        if (sel.dataset.fk) { btn.dataset.fk = sel.dataset.fk; sel.removeAttribute('data-fk'); }
+        btn.innerHTML = `<span class="dd-value"></span>${DD_CHEVRON}`;
+
+        const list = document.createElement('div');
+        list.id = `${sel.id}-list`;
+        list.className = 'dd-list';
+        list.setAttribute('popover', 'manual');
+        list.setAttribute('role', 'listbox');
+        list.tabIndex = -1;
+        dd.append(btn, list);
+
+        const label = document.querySelector(`label[for="${CSS.escape(sel.id)}"]`);
+        if (label) label.htmlFor = btn.id;
+        syncSelect(sel);
+        if (hadFocus) btn.focus({ preventScroll: true });
+      });
+    }
+
+    function syncSelect(sel) {
+      const btn = sel.parentElement.querySelector('.dd-trigger');
+      if (btn) btn.querySelector('.dd-value').textContent = sel.selectedOptions[0]?.textContent ?? '';
+    }
+
+    function syncSelects() {
+      document.querySelectorAll('select[data-dd]').forEach(syncSelect);
+    }
+
+    function ddParts(btn) {
+      const dd = btn.closest('.dd');
+      return { btn, sel: dd.querySelector('select'), list: dd.querySelector('.dd-list') };
+    }
+
+    function ddSetActive(list, btn, index) {
+      const opts = [...list.children];
+      const next = Math.max(0, Math.min(opts.length - 1, index));
+      opts.forEach((o, i) => o.toggleAttribute('data-active', i === next));
+      list.dataset.active = String(next);
+      btn.setAttribute('aria-activedescendant', opts[next].id);
+      opts[next].scrollIntoView({ block: 'nearest' });
+    }
+
+    function ddPlace(btn, list) {
+      const gap = 6, edge = 12;
+      const r = btn.getBoundingClientRect();
+      const below = innerHeight - r.bottom - edge - gap;
+      const above = r.top - edge - gap;
+      list.style.maxHeight = '';
+      list.style.width = `${r.width}px`;
+      const wanted = Math.min(list.scrollHeight, 300);
+      const up = wanted > below && above > below;
+      const room = Math.max(120, up ? above : below);
+      list.style.maxHeight = `${Math.min(300, room)}px`;
+      const h = Math.min(list.offsetHeight, room);
+      list.style.left = `${Math.max(8, Math.min(r.left, innerWidth - r.width - 8))}px`;
+      list.style.top = `${up ? r.top - gap - h : r.bottom + gap}px`;
+    }
+
+    function ddClose(focusBtn = false) {
+      if (!ddOpen) return;
+      const btn = ddOpen;
+      ddOpen = null;
+      const { list } = ddParts(btn);
+      btn.setAttribute('aria-expanded', 'false');
+      btn.removeAttribute('aria-activedescendant');
+      try { list.hidePopover(); } catch (e) { /* already hidden */ }
+      if (focusBtn) btn.focus({ preventScroll: true });
+    }
+
+    function ddOpenFor(btn) {
+      ddClose();
+      const { sel, list } = ddParts(btn);
+      list.innerHTML = [...sel.options].map((o, i) => `
+        <div role="option" id="${sel.id}-o${i}" class="dd-opt" data-index="${i}" aria-selected="${o.selected}">
+          <span class="min-w-0 break-words">${esc(o.textContent)}</span>
+          <span class="dd-check" aria-hidden="true">${DD_CHECK}</span>
+        </div>`).join('');
+      list.showPopover();
+      btn.setAttribute('aria-expanded', 'true');
+      ddOpen = btn;
+      ddPlace(btn, list);
+      list.dataset.kbd = '';
+      ddSetActive(list, btn, sel.selectedIndex);
+      window.motion.list(list);
+    }
+
+    function ddChoose(btn, index) {
+      const { sel } = ddParts(btn);
+      const changed = sel.selectedIndex !== index;
+      sel.selectedIndex = index;
+      syncSelect(sel);
+      ddClose(true);
+      if (changed) sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    document.addEventListener('click', event => {
+      const btn = event.target.closest('.dd-trigger');
+      if (btn) {
+        if (ddOpen === btn) {
+          const { list } = ddParts(btn);
+          if (list.dataset.kbd) ddChoose(btn, Number(list.dataset.active));
+          else ddClose();
+        } else ddOpenFor(btn);
+        return;
+      }
+      const opt = event.target.closest('.dd-opt');
+      if (opt && ddOpen) ddChoose(ddOpen, Number(opt.dataset.index));
+    });
+
+    document.addEventListener('pointerdown', event => {
+      if (ddOpen && !event.target.closest('.dd-list') && !ddOpen.contains(event.target)) ddClose();
+    }, true);
+
+    document.addEventListener('pointermove', event => {
+      if (!ddOpen) return;
+      const opt = event.target.closest('.dd-opt');
+      if (!opt) return;
+      const { list } = ddParts(ddOpen);
+      list.dataset.kbd = '';
+      ddSetActive(list, ddOpen, Number(opt.dataset.index));
+    });
+
+    document.addEventListener('keydown', event => {
+      const btn = event.target.closest?.('.dd-trigger');
+      if (!btn) return;
+      const { list, sel } = ddParts(btn);
+      const isOpen = ddOpen === btn;
+      const keys = { ArrowDown: 1, ArrowUp: -1, Home: 'first', End: 'last' };
+      if (event.key in keys) {
+        event.preventDefault();
+        if (!isOpen) { ddOpenFor(btn); return; }
+        const cur = Number(list.dataset.active);
+        const next = keys[event.key] === 'first' ? 0 : keys[event.key] === 'last' ? sel.options.length - 1 : cur + keys[event.key];
+        list.dataset.kbd = '1';
+        ddSetActive(list, btn, next);
+      } else if (isOpen && event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        ddClose(true);
+      } else if (isOpen && event.key === 'Tab') {
+        ddClose();
+      }
+    });
+
+    addEventListener('resize', () => ddClose());
+    document.addEventListener('scroll', event => {
+      if (ddOpen && !(event.target instanceof Element && event.target.closest('.dd-list'))) ddClose();
+    }, true);
+    document.addEventListener('close', () => ddClose(), true);
+
+    new MutationObserver(enhanceSelects).observe(document.body, { childList: true, subtree: true });
+
+    // ===== Start =====
+    document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+    setStill(storage.get('canteengo_ambient_still_v1') === '1');
+    onScroll();
+    enhanceSelects();
+    load();
+    render();
+  })();
+  </script>
+</body>
+</html>
