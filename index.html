@@ -192,6 +192,35 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     }
+    /* ===== Layar login penjual (kaca, mengikuti tema JajanKu; aksen hijau mode penjual) ===== */
+    .auth { --accent: 4 120 87; --accent-strong: 6 95 70; --accent-soft: 209 250 229;
+      position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow-y: auto; padding: 16px;
+      background: rgb(251 248 244 / .55); -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%); }
+    @supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) { .auth { background: #fbf8f4; } }
+    .auth *, .auth *::before, .auth *::after { box-sizing: border-box; }
+    .auth-card { --glass: .72; position: relative; width: min(960px, 100%); overflow: hidden; border-radius: 28px; color: #0f172a; }
+    .auth-blobwrap { display: none; }
+    .auth-panel { padding: 20px; color: #fff; background: linear-gradient(150deg, #059669, #047857 55%, #065f46); }
+    .auth-brand { display: flex; align-items: center; gap: 12px; }
+    .auth-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 16px; color: #fff; background: rgb(255 255 255 / .2); border: 1px solid rgb(255 255 255 / .45); box-shadow: inset 0 1px 1px rgb(255 255 255 / .5); }
+    .auth-mark svg { width: 24px; height: 24px; }
+    .auth-brand strong { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+    .auth-brand span { font-size: 12px; font-weight: 600; color: #d1fae5; }
+    .auth-art { display: none; }
+    .auth-note { margin-top: 12px; font-size: 14px; line-height: 1.5; color: #ecfdf5; }
+    .auth-forms { padding: 24px 20px 20px; }
+    @media (min-width: 860px) {
+      .auth-card { height: 560px; }
+      .auth-blobwrap { display: block; position: absolute; inset: 12px; border-radius: 20px; overflow: hidden; pointer-events: none; }
+      .auth-blobwrap svg { width: 100%; height: 100%; display: block; }
+      .auth-panel { position: absolute; top: 12px; bottom: 12px; left: 12px; width: calc(54% - 12px); padding: 28px 32px; background: transparent; display: flex; flex-direction: column; }
+      .auth-art { display: block; flex: 1; min-height: 0; margin: 12px 0 0; }
+      .auth-art svg { width: 100%; height: 100%; display: block; }
+      .auth-note { margin-top: 6px; max-width: 28ch; }
+      .auth-forms { position: absolute; inset: 0; padding: 0; pointer-events: none; }
+      #loginForm { position: absolute; top: 50%; right: 4.5%; width: 30%; transform: translateY(-50%); pointer-events: auto; }
+    }
+
   </style>
 </head>
 <body data-mode="buyer" class="min-h-dvh font-sans text-slate-900 antialiased">
@@ -216,6 +245,7 @@
           <button type="button" data-action="mode" data-value="buyer" class="seg-btn !text-xs">Pembeli</button>
           <button type="button" data-action="mode" data-value="seller" class="seg-btn !text-xs">Penjual</button>
         </div>
+        <button type="button" id="logoutBtn" data-action="logout" class="btn-outline !min-h-10 !px-3.5 text-xs" hidden>Keluar</button>
         <button type="button" id="headerCart" data-action="open-cart" class="glass-btn-primary hidden md:inline-flex">
           Keranjang <span data-badge="cart" class="count">0</span>
         </button>
@@ -421,6 +451,47 @@
   </dialog>
 
   <div id="toasts" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="authScreen" class="auth" role="dialog" aria-modal="true" aria-labelledby="authTitle" hidden>
+    <div id="authCard" class="auth-card glass-surface">
+      <div class="auth-blobwrap" aria-hidden="true">
+        <svg viewBox="0 0 1000 600" preserveAspectRatio="none"><defs><linearGradient id="authGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#059669"/><stop offset=".55" stop-color="#047857"/><stop offset="1" stop-color="#065f46"/></linearGradient></defs><path id="blobPath" d="" fill="url(#authGrad)"/></svg>
+      </div>
+      <div id="authPanel" class="auth-panel">
+        <div class="auth-brand"><span id="authMark" class="auth-mark" aria-hidden="true"></span><div><strong>JajanKu</strong><span>Kantin Sekolah</span></div></div>
+        <div class="auth-art"><svg viewBox="0 0 420 300" role="img" aria-label="Ilustrasi warung kantin dengan semangkuk makanan dan segelas minuman">
+            <circle cx="210" cy="150" r="138" fill="#fff" fill-opacity=".16"/>
+            <rect x="96" y="104" width="228" height="12" rx="3" fill="#064e3b"/>
+            <path d="M92 104h236l-14-46H106z" fill="#ecfdf5" stroke="#064e3b" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M120 58h30l-6 46h-34zM180 58h30v46h-34zM240 58h30l6 46h-34z" fill="#c2410c"/>
+            <path d="M92 116q17 22 34 0q17 22 34 0q17 22 34 0q17 22 34 0q17 22 34 0q17 22 34 0q17 22 34 0" fill="#c2410c" stroke="#064e3b" stroke-width="4" stroke-linejoin="round"/>
+            <rect x="106" y="116" width="8" height="118" fill="#064e3b"/>
+            <rect x="306" y="116" width="8" height="118" fill="#064e3b"/>
+            <rect x="96" y="188" width="228" height="56" rx="6" fill="#064e3b"/>
+            <rect x="96" y="178" width="228" height="14" rx="4" fill="#fed7aa"/>
+            <path d="M150 178a30 30 0 0 1 60 0z" fill="#fff" stroke="#064e3b" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M162 144q-8-10 0-18M180 144q-8-10 0-18M198 144q-8-10 0-18" fill="none" stroke="#d1fae5" stroke-width="4" stroke-linecap="round"/>
+            <rect x="244" y="146" width="34" height="32" rx="5" fill="#fff" stroke="#064e3b" stroke-width="4"/>
+            <rect x="248" y="158" width="26" height="16" rx="2" fill="#fb923c"/>
+            <path d="M268 146l8-20h14" fill="none" stroke="#064e3b" stroke-width="4" stroke-linecap="round"/>
+          </svg></div>
+        <p class="auth-note">Area penjual: pesanan masuk, menu dan stok, laporan, dan QRIS kantin.</p>
+      </div>
+      <div class="auth-forms">
+        <form id="loginForm" novalidate>
+          <h2 id="authTitle" class="text-3xl font-extrabold tracking-tight">Masuk Penjual</h2>
+          <p class="mt-1 text-sm text-slate-600">Halaman ini khusus penjual kantin.</p>
+          <label class="label mt-5" for="loginUser">Nama pengguna</label>
+          <input class="glass-input" id="loginUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+          <label class="label mt-4" for="loginPass">Kata sandi</label>
+          <input class="glass-input" id="loginPass" name="password" type="password" autocomplete="current-password" required>
+          <p id="loginError" class="mt-3 text-sm font-semibold text-rose-700" role="alert" hidden></p>
+          <button type="submit" class="glass-btn-primary mt-5 w-full">Masuk</button>
+          <button type="button" class="btn-outline mt-2 w-full" data-action="auth-cancel">Kembali ke halaman pembeli</button>
+        </form>
+      </div>
+    </div>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script>
@@ -678,7 +749,7 @@
 
     // ===== State =====
     const state = {
-      mode: 'buyer', buyerTab: 'catalog', sellerTab: 'orders',
+      mode: 'buyer', buyerTab: 'catalog', sellerTab: 'orders', sellerAuthed: false,
       query: '', category: 'Semua', sort: 'default', orderFilter: 'Semua',
       menus: [], orders: [], cart: [], seq: 1, qris: EMPTY_QRIS,
       buyer: { name: '', pickupTime: PICKUPS[1], paymentMethod: 'QRIS' },
@@ -767,7 +838,10 @@
 
     // ===== Renderers =====
     function render() {
+      // Jaring pengaman: area penjual tidak pernah dirender tanpa login.
+      if (state.mode === 'seller' && !state.sellerAuthed) state.mode = 'buyer';
       const buyer = state.mode === 'buyer';
+      $('logoutBtn').hidden = buyer;
       document.body.dataset.mode = state.mode;
       $('buyer').hidden = !buyer;
       $('seller').hidden = buyer;
@@ -1226,7 +1300,7 @@
 
     // ===== Dialogs and toasts =====
     function syncScrollLock() {
-      document.documentElement.classList.toggle('scroll-locked', Boolean(document.querySelector('dialog[open]')));
+      document.documentElement.classList.toggle('scroll-locked', Boolean(document.querySelector('dialog[open]')) || !$('authScreen').hidden);
     }
     function openDialog(id) {
       const dialog = $(id);
@@ -1587,6 +1661,7 @@
     }
 
     function go(mode, tab) {
+      if (mode === 'seller' && !state.sellerAuthed) return showAuth(tab);
       const changed = state.mode !== mode || (mode === 'buyer' ? state.buyerTab : state.sellerTab) !== tab;
       state.mode = mode;
       if (mode === 'buyer') state.buyerTab = tab; else state.sellerTab = tab;
@@ -1601,9 +1676,106 @@
       storage.set('canteengo_ambient_still_v1', still ? '1' : '');
     }
 
+    // ===== Login penjual =====
+    // Catatan: aplikasi ini murni di browser (tanpa server), jadi login ini menutup
+    // akses lewat antarmuka, bukan pengamanan data di tingkat server.
+    // Akun penjual ditetapkan pemilik di sini; hanya hash yang disimpan, bukan kata sandinya.
+    const SELLER_ACCOUNT = { user: 'penjual', salt: 'f208ba26410ed855f38942b8cea30c53', hash: '75bd8540c94b75aa4c0573cca225b252de13a31e29cb0ff1fdd51eeb0294ccb2', lite: 'f1e708cbf' };
+    const SESSION_KEY = 'jajanku_seller_session_v1';
+    const BLOB = {
+      empty: 'M0 0 L0 0 C0 0 0 175 0 295 C0 415 0 600 0 600 L0 600 Z',
+      shape: 'M0 0 L560 0 C650 0 505 175 595 295 C685 415 645 600 535 600 L0 600 Z',
+    };
+    const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
+    const desktopQuery = matchMedia('(min-width: 860px)');
+    const auth = { pendingTab: 'orders', timeline: null, busy: false };
+
+    const readSession = () => { try { return sessionStorage.getItem(SESSION_KEY) === '1'; } catch { return false; } };
+    const writeSession = on => { try { on ? sessionStorage.setItem(SESSION_KEY, '1') : sessionStorage.removeItem(SESSION_KEY); } catch { /* sesi hanya di memori */ } };
+
+    // Dua jalur sengaja memakai algoritma berbeda: PBKDF2 bila crypto.subtle tersedia (HTTPS/localhost),
+    // dan hash ringan sebagai cadangan di HTTP biasa agar login tetap bisa dipakai.
+    async function passwordMatches(password) {
+      if (crypto?.subtle) {
+        const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+        const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(SELLER_ACCOUNT.salt), iterations: 120000 }, key, 256);
+        return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, '0')).join('') === SELLER_ACCOUNT.hash;
+      }
+      let h = 2166136261;
+      for (const ch of SELLER_ACCOUNT.salt + password) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+      return 'f' + h.toString(16) === SELLER_ACCOUNT.lite;
+    }
+
+    const animated = () => Boolean(window.gsap) && !calmQuery.matches;
+    const focusAuth = () => $('loginUser').focus({ preventScroll: true });
+    const lockables = () => ['header', 'main', 'bottomNav'].map(sel => document.querySelector(sel) || $(sel));
+
+    function showAuth(tab) {
+      auth.pendingTab = tab || 'orders';
+      if (!$('authMark').firstChild) $('authMark').innerHTML = document.querySelector('header svg')?.outerHTML || '';
+      auth.timeline?.progress(1).kill();
+      $('loginForm').reset();
+      $('loginError').hidden = true;
+      $('blobPath').setAttribute('d', BLOB.shape);
+      $('authScreen').hidden = false;
+      lockables().forEach(el => el?.setAttribute('inert', ''));
+      syncScrollLock();
+      if (!animated()) return focusAuth();
+
+      const proxy = { p: 0 };
+      auth.timeline = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: focusAuth })
+        .from($('authCard'), { autoAlpha: 0, y: 24, duration: .45, clearProps: 'all' }, 0)
+        .add(() => { if (desktopQuery.matches) $('blobPath').setAttribute('d', BLOB.empty); }, 0)
+        .to(proxy, { p: 1, duration: .85, ease: 'power3.inOut', onUpdate: () => { if (desktopQuery.matches) $('blobPath').setAttribute('d', gsap.utils.interpolate(BLOB.empty, BLOB.shape, proxy.p)); } }, .1)
+        .from($('authPanel').children, { autoAlpha: 0, y: 14, duration: .45, stagger: .1, clearProps: 'all' }, .4)
+        .from($('loginForm').children, { autoAlpha: 0, y: 12, duration: .4, stagger: .05, clearProps: 'all' }, .45)
+        .add(() => $('blobPath').setAttribute('d', BLOB.shape));
+    }
+
+    function hideAuth() {
+      auth.timeline?.progress(1).kill();
+      $('authScreen').hidden = true;
+      lockables().forEach(el => el?.removeAttribute('inert'));
+      syncScrollLock();
+    }
+
+    function logout() {
+      state.sellerAuthed = false;
+      writeSession(false);
+      go('buyer', 'catalog');
+      toast('Kamu sudah keluar dari area penjual.');
+    }
+
+    async function submitLogin(event) {
+      event.preventDefault();
+      if (auth.busy) return;
+      const user = $('loginUser').value.trim();
+      const password = $('loginPass').value;
+      const fail = message => { $('loginError').textContent = message; $('loginError').hidden = false; };
+      if (!user || !password) return fail('Isi nama pengguna dan kata sandi.');
+      auth.busy = true;
+      const submit = event.submitter; if (submit) submit.disabled = true;
+      try {
+        const ok = user.toLowerCase() === SELLER_ACCOUNT.user && await passwordMatches(password);
+        if (!ok) { fail('Nama pengguna atau kata sandi salah.'); $('loginPass').value = ''; $('loginPass').focus(); return; }
+        state.sellerAuthed = true;
+        writeSession(true);
+        hideAuth();
+        go('seller', auth.pendingTab);
+      } finally { auth.busy = false; if (submit) submit.disabled = false; }
+    }
+
+    $('loginForm').addEventListener('submit', submitLogin);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !$('authScreen').hidden) { event.preventDefault(); hideAuth(); }
+    });
+    state.sellerAuthed = readSession();
+
     // ===== Events =====
     const actions = {
       home: () => go('buyer', 'catalog'),
+      logout,
+      'auth-cancel': hideAuth,
       mode: ({ value }) => go(value, value === 'buyer' ? state.buyerTab : state.sellerTab),
       'buyer-tab': ({ value }) => go('buyer', value),
       'seller-tab': ({ value }) => go('seller', value),
